@@ -1,0 +1,48 @@
+{
+  "source_html_path": "d:\\fh6_horizontunning\\fh6_car_db-main\\output\\zh-hans.html",
+  "source_html_bytes": 1898980,
+  "source_html_sha256": "46cfe82a27074b9de93520b1132013c95fa2a8252f6fa5e909509bcbdbd30827",
+  "top_level_key_count": 36,
+  "table_count": 28,
+  "total_rows": 24108,
+  "chunk_limit_bytes": 19900000,
+  "batch_size": 500,
+  "chunks": [
+    {
+      "filename": "02_seed_raw_html.sql",
+      "path": "D:\\fh6_horizontunning\\unified_db_sql\\02_seed_raw_html.sql",
+      "bytes": 3960831,
+      "sha256": "404a78a0f2e94c98ab6fb3405c4a4e70ef8a9dfe7d181a20d7bb187df8a6ecfb"
+    }
+  ],
+  "table_row_counts": {
+    "html_bundle_meta": 1,
+    "raw_json_sections": 36,
+    "cars": 705,
+    "car_full_fields": 705,
+    "tire_curves": 41,
+    "tire_curve_schema": 92,
+    "car_tires": 7054,
+    "car_swaps": 3453,
+    "engine_aspiration_map": 669,
+    "car_widebodies": 129,
+    "car_widebody_stock": 116,
+    "car_widebody_kits": 129,
+    "car_aero_rear": 1622,
+    "car_aero_front": 1548,
+    "car_tire_widths": 705,
+    "car_suspension_links": 705,
+    "suspension_types": 94,
+    "rear_steer_profiles": 9,
+    "steer_settings": 7,
+    "drive_modes": 14,
+    "car_games": 3849,
+    "car_tiers": 762,
+    "car_tier_summary": 762,
+    "countries": 14,
+    "buckets": 49,
+    "glossary": 199,
+    "fk_dictionaries": 328,
+    "field_metadata": 311
+  }
+}
