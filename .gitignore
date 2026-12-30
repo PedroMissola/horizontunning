@@ -1,5 +1,9 @@
 node_modules/
-.next/
+.next/cache/
+.next/trace
+.next/trace-build
+.next/types/
+.next/dev/
 next-env.d.ts
 .env
 .env.*
