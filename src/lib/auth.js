@@ -4,17 +4,14 @@
  * Autenticação própria do Horizon Tunning (Better Auth + PostgreSQL + Resend).
  *
  * - Sem login social/terceiros.
- * - Sessões, verificações e rate limit ficam exclusivamente no PostgreSQL
- *   (pool compartilhado de src/database/db.js), sem Redis.
- * - Plugins: username (username público único, case-insensitive),
- *   emailOTP (código de 6 dígitos por e-mail) e captcha (Cloudflare Turnstile).
- *
- * O better-auth é ESM puro, então é carregado por import() dinâmico a partir
- * deste módulo CommonJS. `iniciarAuth()` deve ser chamado no boot (server.js)
- * e aplica o schema das tabelas no PostgreSQL (idempotente).
+ * - Sessões, verificações e rate limit exclusivamente no PostgreSQL.
+ * - Plugins: username, emailOTP (6 dígitos por e-mail) e captcha (Cloudflare Turnstile).
+ * - RBAC: campo role ("user" | "admin") com input: false (impede auto-promoção no sign-up).
+ *   Contas presentes em ADMIN_EMAILS são promovidas automaticamente para "admin".
  */
 
-const { pool } = require('../database/db');
+const { pool, query } = require('../shared/db');
+const { logger } = require('../shared/logger');
 const { enviarCodigoEmail } = require('./email');
 
 const APP_URL_PADRAO = 'https://horizontunning.squareweb.app';
@@ -32,10 +29,37 @@ function urlBase() {
     return (process.env.BETTER_AUTH_URL || urlApp()).replace(/\/+$/, '');
 }
 
+function parseAdminEmails() {
+    const bruto = process.env.ADMIN_EMAILS || '';
+    const emails = bruto
+        .split(',')
+        .map((item) => item.trim().toLowerCase())
+        .filter(Boolean);
+    return new Set(emails);
+}
+
 function opcoesAuth({ username, emailOTP, captcha }) {
     const appUrl = urlApp();
     const baseUrl = urlBase();
     const seguro = baseUrl.startsWith('https://');
+
+    const captchaOptions = {
+        provider: 'cloudflare-turnstile',
+        secretKey: process.env.TURNSTILE_SECRET_KEY || '',
+        endpoints: [
+            '/sign-up/email',
+            '/sign-in/email',
+            '/sign-in/username',
+            '/email-otp/send-verification-otp',
+            '/email-otp/request-password-reset',
+            '/forget-password/email-otp'
+        ]
+    };
+
+    // Somente em testes automatizados permite redirecionar o endpoint siteverify para stub local
+    if (process.env.NODE_ENV === 'test' && process.env.TURNSTILE_VERIFY_URL) {
+        captchaOptions.siteVerifyURLOverride = process.env.TURNSTILE_VERIFY_URL;
+    }
 
     return {
         appName: 'Horizon Tunning',
@@ -44,6 +68,34 @@ function opcoesAuth({ username, emailOTP, captcha }) {
         secret: process.env.BETTER_AUTH_SECRET,
         trustedOrigins: [appUrl, baseUrl],
         database: pool,
+
+        user: {
+            additionalFields: {
+                role: {
+                    type: 'string',
+                    required: false,
+                    defaultValue: 'user',
+                    input: false
+                }
+            }
+        },
+
+        databaseHooks: {
+            user: {
+                create: {
+                    before: async (user) => {
+                        const emailNorm = String(user.email || '').trim().toLowerCase();
+                        const role = parseAdminEmails().has(emailNorm) ? 'admin' : 'user';
+                        return {
+                            data: {
+                                ...user,
+                                role
+                            }
+                        };
+                    }
+                }
+            }
+        },
 
         emailAndPassword: {
             enabled: true,
@@ -92,8 +144,8 @@ function opcoesAuth({ username, emailOTP, captcha }) {
             username({
                 minUsernameLength: 3,
                 maxUsernameLength: 30,
-                usernameValidator: valor => /^[a-zA-Z0-9_-]+$/.test(valor),
-                displayUsernameValidator: valor => /^[a-zA-Z0-9_-]+$/.test(valor)
+                usernameValidator: (valor) => /^[a-zA-Z0-9_-]+$/.test(valor),
+                displayUsernameValidator: (valor) => /^[a-zA-Z0-9_-]+$/.test(valor)
             }),
 
             emailOTP({
@@ -106,33 +158,41 @@ function opcoesAuth({ username, emailOTP, captcha }) {
                 rateLimit: { window: 300, max: 3 },
                 sendVerificationOTP: async ({ email, otp, type }) => {
                     if (type !== 'email-verification' && type !== 'forget-password') return;
-                    // Não aguarda o envio: a resposta não revela se o e-mail existe
-                    // nem depende da latência do Resend.
-                    enviarCodigoEmail({ para: email, codigo: otp, tipo }).catch(erro => {
-                        console.error('[auth] Falha ao disparar e-mail de código:', erro.message);
+                    enviarCodigoEmail({ para: email, codigo: otp, tipo: type }).catch((erro) => {
+                        logger.error({ component: 'auth', err: erro.message }, 'otp_email_dispatch_failed');
                     });
                 }
             }),
 
-            captcha({
-                provider: 'cloudflare-turnstile',
-                secretKey: process.env.TURNSTILE_SECRET_KEY || '',
-                endpoints: [
-                    '/sign-up/email',
-                    '/sign-in/email',
-                    '/sign-in/username',
-                    '/email-otp/send-verification-otp',
-                    '/email-otp/request-password-reset',
-                    '/forget-password/email-otp'
-                ]
-            })
+            captcha(captchaOptions)
         ]
     };
 }
 
 /**
+ * Promove de forma idempotente contas pré-existentes cujos e-mails estejam em ADMIN_EMAILS.
+ */
+async function sincronizarAdminEmails() {
+    const admins = [...parseAdminEmails()];
+    if (admins.length === 0) return 0;
+
+    try {
+        const res = await query(
+            `UPDATE "user" SET role = 'admin' WHERE LOWER(email) = ANY($1::text[]) AND COALESCE(role, 'user') <> 'admin'`,
+            [admins]
+        );
+        if (res.rowCount > 0) {
+            logger.info({ component: 'auth', promoted: res.rowCount }, 'admin_emails_synced');
+        }
+        return res.rowCount || 0;
+    } catch (erro) {
+        logger.warn({ component: 'auth', err: erro.message }, 'admin_emails_sync_failed');
+        return 0;
+    }
+}
+
+/**
  * Inicializa o Better Auth e aplica o schema no PostgreSQL (idempotente).
- * Pode ser chamada várias vezes: devolve sempre a mesma instância.
  */
 async function iniciarAuth() {
     if (auth) return auth;
@@ -158,13 +218,15 @@ async function iniciarAuth() {
         try {
             const { runMigrations } = await getMigrations(opcoesAuth(plugins));
             await runMigrations();
-            console.log('[auth] Schema do Better Auth verificado/aplicado no PostgreSQL.');
+            logger.info({ component: 'auth' }, 'better_auth_schema_ready');
         } catch (erro) {
-            console.error('[auth] Falha ao aplicar o schema do Better Auth:', erro.message);
+            logger.error({ component: 'auth', err: erro.message }, 'better_auth_migration_failed');
         }
 
+        await sincronizarAdminEmails();
+
         return auth;
-    })().catch(erro => {
+    })().catch((erro) => {
         inicializacao = null;
         throw erro;
     });
@@ -172,12 +234,10 @@ async function iniciarAuth() {
     return inicializacao;
 }
 
-/** Handler Node (req, res) do Better Auth, ou null enquanto não inicializado. */
 function obterHandlerAuth() {
     return handlerNode;
 }
 
-/** Lê a sessão atual a partir da requisição Express. */
 async function obterSessao(req) {
     if (!auth) await iniciarAuth();
     const cabecalhos = fromNodeHeaders(req.headers);
@@ -189,5 +249,7 @@ module.exports = {
     obterHandlerAuth,
     obterSessao,
     urlApp,
-    urlBase
+    urlBase,
+    parseAdminEmails,
+    sincronizarAdminEmails
 };

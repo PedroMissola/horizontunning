@@ -4,15 +4,25 @@
   "description": "Simulador de Setups",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "db:import-data2": "node scripts/import-data2.mjs",
+    "test:auth": "node scripts/test-auth.mjs",
+    "test:onda1": "node scripts/test-onda1.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.30.0",
     "better-auth": "^1.7.32",
+    "compression": "^1.8.2",
     "dotenv": "^18.0.8",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "lru-cache": "^11.6.8",
     "pg": "^8.23.1",
-    "resend": "^6.51.2"
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "resend": "^6.51.2",
+    "zod": "^4.6.7"
   },
   "allowScripts": {
     "@google/genai": true,

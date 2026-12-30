@@ -12,7 +12,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { pool, query, AGORA_SQL } = require('./db');
+const { pool, query, AGORA_SQL } = require('../shared/db');
+const { logger } = require('../shared/logger');
 
 const DIR_SQL = path.join(__dirname, '..', '..', 'data2', 'unified_db_sql');
 
@@ -282,7 +283,7 @@ async function importarData2(opcoes = {}) {
                     }
                     feitos++;
                     if (feitos % 200 === 0) {
-                        console.log(`[data2] ${nome}: ${feitos}/${comandos.length} comandos`);
+                        logger.info({ component: 'data2', file: nome, done: feitos, total: comandos.length }, 'data2_progress');
                     }
                 }
 
@@ -291,13 +292,13 @@ async function importarData2(opcoes = {}) {
 
                 const segundos = Number(((Date.now() - inicio) / 1000).toFixed(1));
                 await registrar(nome, 'ok', feitos, null);
-                console.log(`[data2] ${nome}: ok (${feitos} comandos, ${segundos}s)`);
+                logger.info({ component: 'data2', file: nome, commands: feitos, seconds: segundos }, 'data2_file_ok');
                 resumo.push({ arquivo: nome, status: 'ok', comandos: feitos, segundos });
             } catch (erro) {
                 await client.query('ROLLBACK').catch(() => {});
                 const status = def.obrigatorio ? 'erro' : 'aviso';
                 await registrar(nome, status, feitos, erro.message);
-                console.error(`[data2] ${nome}: falhou -> ${erro.message}`);
+                logger.error({ component: 'data2', file: nome, status, err: erro.message }, 'data2_file_failed');
                 resumo.push({ arquivo: nome, status, erro: erro.message });
                 if (def.obrigatorio) break;
             }
@@ -316,11 +317,14 @@ function iniciarImportacaoData2(opcoes = {}) {
     emAndamento = importarData2(opcoes)
         .then(resumo => {
             const ok = resumo.filter(r => r.status === 'ok').length;
-            console.log(`[data2] Importação concluída: ${ok} arquivo(s) aplicado(s).`);
+            logger.info({ component: 'data2', applied: ok }, 'data2_import_done');
+            if (typeof opcoes.onFinish === 'function') {
+                try { opcoes.onFinish(resumo); } catch { /* noop */ }
+            }
             return resumo;
         })
         .catch(erro => {
-            console.error('[data2] Falha na importação:', erro.message);
+            logger.error({ component: 'data2', err: erro.message }, 'data2_import_error');
             return [];
         })
         .finally(() => {

@@ -14,7 +14,7 @@
 
 const { CAMPOS, GRUPOS, CAMPOS_POR_CHAVE, resolverChave } = require('./campos');
 const { calcularSetupFisico } = require('../motorTunagem');
-const { normalizarLimites } = require('../../controllers/carController');
+const { normalizarLimites } = require('../../shared/limites');
 const { roundTo, clamp } = require('./util');
 const { ESTILOS, COMPOSTOS } = require('./constantes');
 

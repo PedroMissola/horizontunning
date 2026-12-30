@@ -6,8 +6,7 @@
  * valores de base usados por todos os módulos de cálculo.
  */
 
-const { normalizarLimites } = require('../../controllers/carController');
-const { DEFAULT_LIMITS } = require('../../database/db');
+const { normalizarLimites, DEFAULT_LIMITS } = require('../../shared/limites');
 const { G, RHO_AR, COMPOSTOS, ESTILOS } = require('./constantes');
 const { clamp } = require('./util');
 
