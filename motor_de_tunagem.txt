@@ -1,0 +1,515 @@
+﻿Premissa de transparência da auditoria: nem o código-fonte do motor físico local (que gerou a REFERÊNCIA TELEMÉTRICA BASE) nem a regra que gerou o SETUP FINAL A AUDITAR foram fornecidos. Portanto, esta auditoria separa rigorosamente: (a) relações algébricas exatas reconstruídas a partir dos dados (por exemplo, molas, altura e aerodinâmica da Base têm frações exatas de faixa), (b) deltas heurísticos explícitos aplicados entre a Base e o Setup Final (todos os 26 valores finais são pequenos desvios da Base arredondados para múltiplos limpos de 0.05, 0.1, 0.5, 1.0 ou 5.0, sem nenhum corte por clamp), e (c) equações de dinâmica veicular real que validam — ou expõem contradições — nos números.
+Grandezas físicas derivadas dos dados de entrada (usadas nas contas abaixo):
+* Massa por eixo estática:  () |  ().
+* Aceleração média 0–97 km/h ( em ): .
+* Aceleração média 0–161 km/h ( em ): .
+* Relação potência/peso:  ().
+* Velocidade máxima: .
+1. Pneus
+pneuDianteiro
+   1. Valor final e unidade: 1.95 Bar.
+Fórmula matemática: Não há equação fechada verificável a partir dos inputs sem curva de rigidez vertical e temperatura alvo do composto. O valor final segue um deslocamento heurístico sobre a Base:
+
+
+   2. 
+$$\text{final} = \text{clamp}(1{,}95;\ 1{,}80;\ 2{,}30) = 1{,}95\text{ Bar}\quad (\text{sem corte; } 30{,}0\%\text{ da faixa de } 0{,}50\text{ Bar})$$
+   3. Variáveis de entrada e peso: Composto Semi-Slick (peso alto: define janela térmica/pressão ideal), peso dianteiro de  e 55% na frente (peso médio-alto), velocidade máxima de  + downforce (peso médio: carga aerodinâmica extra em alta), uso urbano (peso baixo/ignorado no delta, pois subir pressão piora absorção de irregularidades).
+   4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.pneuDianteiro (1.90), elevado em +0.05 Bar (+2,63%) para maior resposta direcional e sustentação de carcaça em circuito.
+   5. Fundamento físico: A rigidez lateral (cornering stiffness) e a sustentação de carga crescem com a pressão até o ponto ótimo, reduzindo deflexão da parede lateral em curva e aquecimento excessivo em alta velocidade; acima do ótimo, reduz-se a área de contato (contact patch) e a absorção de irregularidades.
+   6. Referência: Para o fenômeno físico (área de contato e rigidez lateral): Pacejka, H. B. (2012), Tire and Vehicle Dynamics (3ª ed.); Milliken & Milliken (1995), Race Car Vehicle Dynamics. Para o valor exato 1.95 Bar e o incremento +0.05: heurística sem referência publicada.
+   7. Sensibilidade (+10% no input principal — carga vertical dianteira, de  para ): Pela aproximação de pegada constante (), manter a mesma deflexão de carcaça exige , elevando a pressão em  a  (para 2.10–2.15 Bar).
+pneuTraseiro
+      1. Valor final e unidade: 1.90 Bar.
+Fórmula matemática: Deslocamento heurístico sobre a Base preservando o diferencial fixo entre eixos (-0.05 Bar em relação à dianteira):
+
+
+      2. 
+$$\text{final} = \text{clamp}(1{,}90;\ 1{,}80;\ 2{,}30) = 1{,}90\text{ Bar}\quad (\text{sem corte; } 20{,}0\%\text{ da faixa})$$
+      3. Variáveis de entrada e peso: Composto Semi-Slick (alto), carga traseira de  / 45% do peso (médio-alto), torque de  com AWD predominante traseiro (médio: pede pressão ligeiramente menor que a dianteira para pegada longitudinal), uso urbano (baixo).
+      4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.pneuTraseiro (1.85), alterado em +0.05 Bar (+2,70%) acompanhando exatamente o passo da dianteira.
+      5. Fundamento físico: Carga estática $18{,}2\%$ menor que a dianteira exige menos pressão para manter temperatura e área de contato equilibradas; pressão menor amplia o comprimento longitudinal da pegada sob aceleração de .
+      6. Referência: Fenômeno físico: Pacejka (2012), Tire and Vehicle Dynamics; Smith, C. (1978), Tune to Win. Valor/delta +0.05 Bar: heurística sem referência publicada.
+      7. Sensibilidade (+10% na carga vertical traseira -> ): Exigiria  a  (2.05–2.09 Bar) para mesma rigidez. Se o input variado em +10% for o torque (1176 Nm) sem mudar peso, a tendência real seria baixar -0.03 a -0.05 Bar para ampliar tração longitudinal.
+2. Alinhamento
+camberDianteiro
+         1. Valor final e unidade: -2.0°.
+Fórmula matemática: Ajuste heurístico de passo fixo sobre a Base (sem geometria de suspensão como comprimento de braços/curva de ganho de cambagem, não existe fórmula física fechada):
+
+
+         2. 
+$$\text{final} = \text{clamp}(-2{,}0;\ -3{,}5;\ -0{,}5) = -2{,}0^\circ\quad (\text{sem corte; } 50{,}0\%\text{ da faixa de } 3{,}0^\circ)$$
+         3. Variáveis de entrada e peso: Objetivo Circuito (alto: prioriza aderência lateral), 55% peso dianteiro + motor dianteiro (alto: combate subesterço), composto Semi-Slick (médio: define  máximo e rolagem), velocidade máxima  e uso urbano (médio-baixo: limita o quanto se pode negativar sem superaquecer borda interna ou perder frenagem reta).
+         4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.camberDianteiro (-1.8°), mais negativo em -0.2° (+11,1% em módulo) para ampliar aderência frontal em curva.
+         5. Fundamento físico: Compensação da rolagem da carroceria () e da deformação lateral do pneu externo em curva, maximizando o empuxo de cambagem (camber thrust) e uniformizando a temperatura transversal da banda.
+         6. Referência: Fenômeno físico: Milliken & Milliken (1995), Race Car Vehicle Dynamics; Pacejka (2012), Tire and Vehicle Dynamics. Passo -0.2° e alvo -2.0°: heurística sem referência publicada.
+         7. Sensibilidade (+10% na aceleração lateral máxima ): Como o ângulo de rolagem , um ganho de +10% em aderência lateral (ex.: pneu mais aderente ou mais downforce) exigiria  a  extras (-2.15° a -2.25°) para manter o pneu externo plano no ápice.
+camberTraseiro
+            1. Valor final e unidade: -1.5°.
+Fórmula matemática: Deslocamento heurístico preservando o offset constante de +0.5° em relação à dianteira (-2.0° + 0.5° = -1.5°, idêntico à Base -1.8° + 0.5° = -1.3°):
+
+
+            2. 
+$$\text{final} = \text{clamp}(-1{,}5;\ -3{,}0;\ -0{,}5) = -1{,}5^\circ\quad (\text{sem corte; } 40{,}0\%\text{ da faixa de } 2{,}5^\circ)$$
+            3. Variáveis de entrada e peso: Objetivo Circuito (alto), torque  + 0-97 em  (alto: limita negativação para não sacrificar tração reta), distribuição 45% traseira (médio), composto Semi-Slick (médio).
+            4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.camberTraseiro (-1.3°), alterado em -0.2° (+15,4% em módulo).
+            5. Fundamento físico: Compromisso entre estabilidade lateral da traseira em curvas rápidas e máxima área de contato plana para tração longitudinal sob  de arrancada.
+            6. Referência: Fenômeno físico: Milliken & Milliken (1995), Race Car Vehicle Dynamics; Smith (1978), Tune to Win. Valor -1.5°: heurística sem referência publicada.
+            7. Sensibilidade (+10% em torque / demanda de tração traseira): Pediria reduzir o módulo em  a  (para -1.35° a -1.40°) para manter a pegada longitudinal; já +10% em  de curva pediria -0.10° a -0.15° mais negativo (-1.60° a -1.65°).
+toeDianteiro
+               1. Valor final e unidade: 0.10°.
+Fórmula matemática: Ajuste heurístico arredondado para 0.10° sobre a Base (sem equação fechada):
+
+
+               2. 
+$$\text{final} = \text{clamp}(0{,}10;\ 0{,}00;\ 0{,}30) = 0{,}10^\circ\quad (\text{sem corte; } 33{,}3\%\text{ da faixa})$$
+               3. Variáveis de entrada e peso: Velocidade máxima  (alto), tipo Circuito/Rua (alto), 55% peso dianteiro (médio), uso urbano (médio).
+               4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.toeDianteiro (0.08°), aumentado em +0.02° (+25%) — claramente um arredondamento/reforço leve.
+               5. Fundamento físico: Atenção crítica à convenção de sinal: o enunciado fixa limites apenas positivos [0.00 a 0.30] sem definir se + é toe-in (convergência, ISO 8855/SAE J670) ou toe-out (divergência, padrão de alguns simuladores na dianteira). Se + = toe-in, +0.10° gera pré-carga de ângulo de deriva simétrica que estabiliza o carro a  e em ondulações urbanas, porém piora levemente a resposta inicial de curva (turn-in). Se + = toe-out, acelera o turn-in, mas piora a estabilidade em linha reta a  e aumenta o tramlining em ruas irregulares.
+               6. Referência: Convenção e física de ângulo de deriva: ISO 8855 / SAE J670; Milliken & Milliken (1995), Race Car Vehicle Dynamics. Valor 0.10°: heurística sem referência publicada.
+               7. Sensibilidade (+10% em  -> ): Se + = toe-in, exigiria +0.02° a +0.05° (0.12°–0.15°) para estabilidade direcional; se + = toe-out, exigiria redução para 0.00°–0.05° para evitar instabilidade e arrasto.
+toeTraseiro
+                  1. Valor final e unidade: 0.20°.
+Fórmula matemática: Ajuste heurístico arredondado sobre a Base:
+
+
+                  2. 
+$$\text{final} = \text{clamp}(0{,}20;\ 0{,}00;\ 0{,}30) = 0{,}20^\circ\quad (\text{sem corte; } 66{,}7\%\text{ da faixa})$$
+                  3. Variáveis de entrada e peso: Potência  e torque  (alto), velocidade máxima  (alto), tração AWD com balanço traseiro (médio-alto), uso urbano irregular (médio).
+                  4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.toeTraseiro (0.15°), aumentado em +0.05° (+33,3%).
+                  5. Fundamento físico: Assumindo a terminologia do enunciado ("Convergência" = toe-in conforme SAE J670/ISO 8855), +0.20° mantém força lateral estabilizadora imediata no eixo traseiro sob aceleração brutal (), frenagem e retas de , mitigando o sobreesterço induzido pela ARB traseira endurecida. (Se + significasse toe-out, 0.20° seria fisicamente inadequado e perigoso a .)
+                  6. Referência: Física e nomenclatura: ISO 8855 / SAE J670; Gillespie, T. D. (1992), Fundamentals of Vehicle Dynamics. Valor 0.20°: heurística sem referência publicada.
+                  7. Sensibilidade (+10% em torque ->  ou em  -> ): Sob convenção toe-in, pediria +0.02° a +0.05° (0.22°–0.25°) por estabilidade, enfrentando trade-off crescente de arrasto de rolamento perto do limite de 0.30°.
+casterDianteiro
+                     1. Valor final e unidade: 6.5°.
+Fórmula matemática: Número fixo escolhido por estilo/heurística sobre a Base; não existe fórmula derivável dos inputs fornecidos (faltam KPI/SAI, scrub radius e caster offset):
+
+
+                     2. 
+$$\text{final} = \text{clamp}(6{,}5;\ 4{,}5;\ 8{,}0) = 6{,}5^\circ\quad (\text{sem corte; } 57{,}1\%\text{ da faixa de } 3{,}5^\circ)$$
+                     3. Variáveis de entrada e peso: Velocidade máxima  (alto: estabilidade direcional), objetivo Circuito (alto: ganho de cambagem dinâmica ao esterçar), 55% peso dianteiro (médio).
+                     4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.casterDianteiro (6.2°), elevado em +0.3° (+4,84%).
+                     5. Fundamento físico: Aumenta o trail mecânico (torque de autoalinhamento em alta velocidade) e gera ganho de cambagem negativa dinâmica na roda externa proporcional ao ângulo de esterçamento (), além de leve efeito jacking que ajuda a carregar a dianteira interna/externa em curvas fechadas.
+                     6. Referência: Fenômeno físico: Milliken & Milliken (1995), Race Car Vehicle Dynamics; Smith (1978), Tune to Win. Valor específico 6.5°: heurística sem referência publicada.
+                     7. Sensibilidade (+10% em  -> ): Em prática de engenharia de chassis, justificaria +0.2° a +0.5° (6.7°–7.0°) para reforçar estabilidade em linha reta, limitado pelo esforço de direção e pelo teto de 8.0°.
+3. Suspensão
+arbDianteira
+                        1. Valor final e unidade: 16.5 (unidade não declarada no enunciado — escala adimensional de rigidez do simulador).
+Fórmula matemática: Na Base, 17.8 corresponde a 43,08% da faixa (1.0 + 39.0 × 0.4308 = 17.80), propositalmente invertido/abaixo dos 55% de peso dianteiro (22.45). No Final, é um ajuste heurístico direto sobre a Base:
+
+
+                        2. 
+$$\text{final} = \text{clamp}(16{,}5;\ 1{,}0;\ 40{,}0) = 16{,}5\quad (\text{sem corte; } 39{,}74\%\text{ da faixa de } 39{,}0)$$
+                        3. Variáveis de entrada e peso: 55% peso dianteiro + motor dianteiro (muito alto: principal causa de subesterço), tração AWD (alto: amplifica subesterço em saída de curva), uso urbano (médio: barra macia reduz acoplamento entre rodas em buracos), tipo Circuito (médio).
+                        4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.arbDianteira (17.8), reduzido em -1.3 (-7,30%) para dar mais aderência lateral ao eixo dianteiro.
+                        5. Fundamento físico: Pela sensibilidade não-linear à carga dos pneus (tire load sensitivity), reduzir a fração de rigidez de rolagem dianteira () diminui a transferência lateral de carga  na frente, aumentando a força lateral total gerada pelo par dianteiro e reduzindo o gradiente de subesterço.
+                        6. Referência: Fenômeno físico (distribuição de rigidez de rolagem e sensibilidade à carga): Milliken & Milliken (1995), Race Car Vehicle Dynamics; Gillespie (1992), Fundamentals of Vehicle Dynamics. Coeficiente exato 16.5: heurística sem referência publicada.
+                        7. Sensibilidade (+10% no % peso dianteiro, de 55% para 60,5%): O aumento do subesterço estático exigiria reduzir arbDianteira em  a  pontos (13.5–15.0) para preservar o balanço neutro em curva.
+arbTraseira
+                           1. Valor final e unidade: 25.0 (escala adimensional do simulador).
+Fórmula matemática: Na Base, 24.0 equivale a 58,97% da faixa (1.0 + 39.0 × 0.5897 = 24.0). No Final, incremento heurístico que eleva a razão traseira/dianteira de 1.348 (24.0/17.8) para 1.515 (25.0/16.5):
+
+
+                           2. 
+$$\text{final} = \text{clamp}(25{,}0;\ 1{,}0;\ 40{,}0) = 25{,}0\quad (\text{sem corte; } 61{,}54\%\text{ da faixa})$$
+                           3. Variáveis de entrada e peso: 55% peso dianteiro + AWD (muito alto: compensa subesterço rotacionando a traseira), circuito/rua (médio), uso urbano (baixo — ignorado parcialmente, pois ARB traseira rígida prejudica absorção de ondulações assimétricas).
+                           4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.arbTraseira (24.0), aumentado em +1.0 (+4,17%).
+                           5. Fundamento físico: Concentra maior parcela do momento de rolagem no eixo traseiro, elevando  e fazendo a traseira atingir saturação ligeiramente antes em relação à Base, induzindo rotação no ápice. Em piso irregular, porém, acopla as rodas traseiras (single-wheel bump harshness), podendo provocar perda brusca de tração sob .
+                           6. Referência: Fenômeno físico: Milliken & Milliken (1995), Race Car Vehicle Dynamics; Smith (1978), Tune to Win. Valor 25.0: heurística sem referência publicada.
+                           7. Sensibilidade (+10% no % peso dianteiro -> 60,5%): Exigiria subir arbTraseira em  a  pontos (27.0–29.0) para compensar o deslocamento frontal do centro de gravidade, elevando o risco de nervosismo em ruas irregulares.
+molaDianteira
+                              1. Valor final e unidade: 168.0 (unidade não declarada no enunciado — numericamente compatível com N/mm em simuladores para carro de  com alto downforce).
+Fórmula matemática: Reconstrução algébrica exata encontrada na Base! A Base segue a fórmula proporcional de faixa ponderada pelo peso dianteiro com um fator de amolecimento urbano de exatamente 0.88 (-12%):
+
+
+
+
+
+
+
+
+No Setup Final, houve redução adicional de -3,17% (equivalente a reduzir o fator de 0.88 para 0.8376 e arredondar para inteiro):
+
+
+                                 2. 
+$$\text{final} = \text{clamp}(168{,}0;\ 59{,}1;\ 295{,}5) = 168{,}0\quad (\text{sem corte; } 46{,}07\%\text{ da faixa})$$
+                                 3. Variáveis de entrada e peso: Limites mínimo/máximo da peça e % peso dianteiro (55%) (muito alto — determinam diretamente a Base), uso urbano SIM (alto — explica o fator 0.88 na Base e o recuo extra para 168.0), peso total  e downforce (médio — implicitamente já codificados nos limites [59.1, 295.5] do carro).
+                                 4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.molaDianteira (173.5), reduzido em -5.5 (-3,17%) para melhorar conformidade em asfalto irregular.
+                                 5. Fundamento físico: Define a frequência natural de suspensão . Molas ligeiramente mais macias baixam , melhorando o contato mecânico do pneu em ondulações urbanas e reduzindo subesterço mecânico, ao custo de maior mergulho (dive) em frenagem e maior compressão sob downforce a .
+                                 6. Referência: Equação da frequência natural: Gillespie (1992), Fundamentals of Vehicle Dynamics; Milliken & Milliken (1995), Race Car Vehicle Dynamics. Fórmula de faixa (Max - Min) × W_f × 0.88 + Min e corte -5.5: heurística sem referência publicada (padrão empírico de tunagem em simuladores como Forza).
+                                 7. Sensibilidade (+10% no peso total -> ): Para manter a mesma frequência natural , , logo molaDianteira deve subir +10% (+16.8, indo para 184.8). Se o input variado em +10% for % peso dianteiro (55% -> 60,5%) na fórmula de faixa, sobe para 59.1 + 236.4 × 0.605 × 0.8376 = 178.9 (+10.9).
+molaTraseira
+                                    1. Valor final e unidade: 148.0 (mesma escala da dianteira; unidade não declarada).
+Fórmula matemática: Confirmação exata da reconstrução da Base — repete o mesmíssimo fator 0.88 sobre 45% de peso traseiro (razão exata sobre o mínimo: ):
+
+
+
+
+No Final, redução proporcional de -3,08% (fator efetivo 0.8357, arredondado para inteiro):
+
+
+                                    2. 
+$$\text{final} = \text{clamp}(148{,}0;\ 59{,}1;\ 295{,}5) = 148{,}0\quad (\text{sem corte; } 37{,}61\%\text{ da faixa})$$
+                                    3. Variáveis de entrada e peso: Limites [59.1, 295.5] e % peso traseiro (45%) (muito alto), uso urbano SIM (alto), torque  / aceleração  (médio: mola traseira mais macia facilita transferência de carga na arrancada).
+                                    4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.molaTraseira (152.7), reduzido em -4.7 (-3,08%), preservando quase perfeitamente a proporção 55/45 acima do mínimo (108.9 / 88.9 = 1.225).
+                                    5. Fundamento físico: Mantém a relação de frequências naturais entre eixos próxima da proporção de massa, permite transferência de carga progressiva (squat) para tracionar  e melhora absorção de buracos urbanos.
+                                    6. Referência: Física de frequência natural e acoplamento de pitch: Gillespie (1992), Fundamentals of Vehicle Dynamics. Fórmula de faixa com fator 0.88/0.836: heurística sem referência publicada.
+                                    7. Sensibilidade (+10% no peso total -> ): Para manter  constante, sobe +10% (+14.8, indo para 162.8). Se % peso dianteiro subir +10% (55% -> 60,5%, traseira caindo para 39,5%), cai pela fórmula de faixa para 59.1 + 236.4 × 0.395 × 0.8357 = 137.1 (-10.9).
+alturaDianteira
+                                       1. Valor final e unidade: 12.8 cm.
+Fórmula matemática: Na Base, 13.0 cm é exatamente 1/3 (33,33%) da faixa [12.1, 14.8] (12.1 + 2.7 × 1/3 = 13.0). No Final, redução heurística de -0.2 cm:
+
+
+                                       2. 
+$$\text{final} = \text{clamp}(12{,}8;\ 12{,}1;\ 14{,}8) = 12{,}8\text{ cm}\quad (\text{sem corte; } 25{,}93\%\text{ da faixa de } 2{,}7\text{ cm})$$
+                                       3. Variáveis de entrada e peso: Uso urbano SIM (alto — impede usar o mínimo 12.1 cm), circuito /  (alto — busca centro de gravidade baixo e melhor eficiência aerodinâmica), rigidez de molas e downforce (médio — mas mal coordenados aqui, pois molas foram amolecidas e downforce subiu enquanto a altura caiu).
+                                       4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.alturaDianteira (13.0 cm), reduzido em -0.2 cm (-1,54%).
+                                       5. Fundamento físico: Baixar a altura reduz a altura do centro de gravidade (), diminuindo a transferência de carga lateral e longitudinal (). Porém, reduzir a folga acima do mínimo de +0.9 cm para +0.7 cm ao mesmo tempo em que as molas ficaram mais macias e o downforce aumentou eleva o risco de bottoming out (bater no batente/assoalho) em ondulações urbanas em alta velocidade.
+                                       6. Referência: Transferência de carga proporcional a : Milliken & Milliken (1995), Race Car Vehicle Dynamics. Fração 1/3 e corte -0.2 cm: heurística sem referência publicada.
+                                       7. Sensibilidade (+10% em downforce dianteiro ou peso): Aumenta a compressão estática/aerodinâmica ; para preservar a mesma margem contra fim de curso a , exigiria subir +0.1 a +0.3 cm (12.9–13.1 cm).
+alturaTraseira
+                                          1. Valor final e unidade: 11.9 cm.
+Fórmula matemática: Na Base, 12.0 cm é exatamente 4/9 (44,44%) da faixa [10.8, 13.5] (10.8 + 2.7 × 4/9 = 12.0). No Final, redução heurística de -0.1 cm:
+
+
+                                          2. 
+$$\text{final} = \text{clamp}(11{,}9;\ 10{,}8;\ 13{,}5) = 11{,}9\text{ cm}\quad (\text{sem corte; } 40{,}74\%\text{ da faixa de } 2{,}7\text{ cm})$$
+                                          3. Variáveis de entrada e peso: Uso urbano SIM (alto — mantém +1.1 cm acima do mínimo), circuito/aero (médio-alto), aceleração 0-97 em  (médio — reserva curso para squat na arrancada).
+                                          4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.alturaTraseira (12.0 cm), reduzido em -0.1 cm (-0,83%). Como a frente caiu -0.2 cm e a traseira -0.1 cm, ganhou-se +0.1 cm de rake relativo positivo em comparação à Base.
+                                          5. Fundamento físico: Reduz levemente  e inclina ligeiramente o assoalho para frente (positivo relativo), o que tende a deslocar o centro de pressão aerodinâmico ligeiramente à frente e dar curso de compressão traseiro extra sob aceleração intensa.
+                                          6. Referência: Efeitos de  e rake aerodinâmico: Katz, J. (1995), Race Car Aerodynamics; Milliken & Milliken (1995), Race Car Vehicle Dynamics. Fração 4/9 e -0.1 cm: heurística sem referência publicada.
+                                          7. Sensibilidade (+10% no downforce traseiro ou na aceleração longitudinal): Aumenta a compressão traseira em alta velocidade e em arrancada, exigindo +0.1 a +0.2 cm (12.0–12.1 cm) para manter curso útil sem tocar batentes.
+4. Amortecimento
+retornoDianteiro
+                                             1. Valor final e unidade: 11.5 (escala de amortecimento do simulador; unidade não declarada).
+Fórmula matemática: Na Base, a divisão entre eixos acompanha quase exatamente o peso dianteiro (11.0 / (11.0 + 8.8) = 55,56% vs 55%). No Final, acréscimo heurístico de +0.5:
+
+
+                                             2. 
+$$\text{final} = \text{clamp}(11{,}5;\ 4{,}0;\ 16{,}0) = 11{,}5\quad (\text{sem corte; } 62{,}50\%\text{ da faixa de } 12{,}0)$$
+                                             3. Variáveis de entrada e peso: % peso dianteiro (55%) e molaDianteira (alto), circuito (alto: controle de carroceria em transições), uso urbano (médio — contrariado pelo aumento).
+                                             4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.retornoDianteiro (11.0), elevado em +0.5 (+4,55%).
+                                             5. Fundamento físico: Controla a taxa de dissipação de energia armazenada na mola ao estender (). Inconsistência detectada: como molaDianteira caiu -3,17% (173.5 -> 168.0), o amortecimento crítico  caiu ~1,6%; subir retornoDianteiro em +4,55% aumenta a razão de amortecimento  em ~+6,2%. Em ruas onduladas, retorno alto demais pode causar jacking down (a suspensão não retorna a tempo entre ondulações sucessivas).
+                                             6. Referência: Equação de razão de amortecimento : Gillespie (1992), Fundamentals of Vehicle Dynamics; Dixon, J. C. (2007), The Shock Absorber Handbook. Ajuste +0.5 na escala do jogo: heurística sem referência publicada.
+                                             7. Sensibilidade (+10% em molaDianteira, de 168.0 para 184.8): Para manter  constante (), o aumento é $\sqrt{1{,}10} - 1 = +4{,}88\%$, elevando retornoDianteiro de 11.5 para 12.06 (~12.1).
+retornoTraseiro
+                                                1. Valor final e unidade: 9.0 (escala do simulador; unidade não declarada).
+Fórmula matemática: Acréscimo heurístico de +0.2 sobre a Base (arredondado para inteiro 9.0), levando a razão traseira/dianteira de 0.800 (8.8/11.0) para 0.783 (9.0/11.5):
+
+
+                                                2. 
+$$\text{final} = \text{clamp}(9{,}0;\ 4{,}0;\ 16{,}0) = 9{,}0\quad (\text{sem corte; } 41{,}67\%\text{ da faixa})$$
+                                                3. Variáveis de entrada e peso: % peso traseiro (45%) e molaTraseira (alto), estabilidade em frenagem a alta velocidade (médio-alto), uso urbano (médio).
+                                                4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.retornoTraseiro (8.8), aumentado em +0.2 (+2,27%).
+                                                5. Fundamento físico: Contém a velocidade de extensão traseira sob frenagem (controlando a taxa de alívio de carga na traseira na entrada de curva). Sofre a mesma contradição leve da dianteira: mola caiu -3,08% enquanto retorno subiu +2,27%, elevando  em ~+3,9%.
+                                                6. Referência: Física de amortecimento: Dixon (2007), The Shock Absorber Handbook; Gillespie (1992), Fundamentals of Vehicle Dynamics. Passo +0.2: heurística sem referência publicada.
+                                                7. Sensibilidade (+10% em molaTraseira -> 162.8): Por , sobe +4,88%, indo de 9.0 para 9.44 (~9.4).
+compDianteira
+                                                   1. Valor final e unidade: 6.5 (escala do simulador; unidade não declarada).
+Fórmula matemática: A Base segue claramente a regra empírica de compressão $\approx 56\%$ do retorno (6.2 / 11.0 = 56,36%). O Final mantém essa proporção (6.5 / 11.5 = 56,52%) via incremento de +0.3:
+
+
+                                                   2. 
+$$\text{final} = \text{clamp}(6{,}5;\ 3{,}0;\ 12{,}0) = 6{,}5\quad (\text{sem corte; } 38{,}89\%\text{ da faixa de } 9{,}0)$$
+                                                   3. Variáveis de entrada e peso: retornoDianteiro (muito alto — dita a razão ~56%), circuito/controle de mergulho em frenagem (médio-alto), uso urbano SIM (médio — contradito pelo aumento de +4,84% junto com mola mais macia).
+                                                   4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.compDianteira (6.2), aumentado em +0.3 (+4,84%).
+                                                   5. Fundamento físico: Controla a resistência inicial à compressão da suspensão (mergulho em frenagem e absorção de impactos de alta velocidade de pistão). Alerta urbano: elevar compDianteira enquanto reduz molaDianteira eleva  em ~+6,5%, transmitindo picos de força mais duros para o chassi em buracos e zebras.
+                                                   6. Referência: Assimetria compressão/retorno (tipicamente compressão menor que retorno para conforto e aderência em piso irregular): Dixon (2007), The Shock Absorber Handbook; Milliken & Milliken (1995), Race Car Vehicle Dynamics. Razão exata 56,5% na escala do simulador: heurística sem referência publicada.
+                                                   7. Sensibilidade (+10% em retornoDianteiro -> 12.65, mantendo razão 0.565): Sobe +10%, indo para 7.15 (~7.2). Se o input primário for +10% em molaDianteira, sobe +4,88% para 6.82 (~6.8).
+compTraseira
+                                                      1. Valor final e unidade: 5.2 (escala do simulador; unidade não declarada).
+Fórmula matemática: Na Base, 4.9 / 8.8 = 55,68% do retornoTraseiro. No Final, somou-se +0.3, elevando a razão para 5.2 / 9.0 = 57,78%:
+
+
+                                                      2. 
+$$\text{final} = \text{clamp}(5{,}2;\ 3{,}0;\ 12{,}0) = 5{,}2\quad (\text{sem corte; } 24{,}44\%\text{ da faixa})$$
+                                                      3. Variáveis de entrada e peso: retornoTraseiro (alto), arrancada 0-97 em  / torque  (médio-alto: pede compressão traseira baixa para aceitar squat sem destracionar), uso urbano SIM (médio — novamente contradito pelo aumento de +6,12%).
+                                                      4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.compTraseira (4.9), aumentado em +0.3 (+6,12%).
+                                                      5. Fundamento físico: Regula a velocidade de transferência de carga para trás ao acelerar e a absorção de irregularidades traseiras. Ao subir +6,12% com mola traseira -3,08% mais macia,  cresce ~+7,8%, o que pode deixar a traseira mais "seca" ao pisar fundo sobre asfalto ondulado.
+                                                      6. Referência: Física de amortecimento em compressão: Dixon (2007), The Shock Absorber Handbook. Incremento +0.3: heurística sem referência publicada.
+                                                      7. Sensibilidade (+10% em retornoTraseiro -> 9.9, mantendo razão 0.578): Sobe +10%, indo para 5.72 (~5.7). Se variar +10% a molaTraseira, sobe +4,88% para 5.45 (~5.5).
+5. Aerodinâmica
+aeroDianteira
+                                                         1. Valor final e unidade: 158.0 (unidade não declarada no enunciado — tipicamente kgf ou lbf de downforce a uma velocidade de referência).
+Fórmula matemática: Reconstrução exata da Base: 151.8 é exatamente 68,00% da faixa [94, 179] (faixa = 85):
+
+
+
+
+No Final, ajuste heurístico para inteiro (+6.2, elevando para 75,29% da faixa):
+
+
+                                                         2. 
+$$\text{final} = \text{clamp}(158{,}0;\ 94;\ 179) = 158{,}0\quad (\text{sem corte; } 75{,}29\%\text{ da faixa})$$
+                                                         3. Variáveis de entrada e peso: Objetivo Circuito (alto: prioriza downforce em curvas rápidas), 55% peso dianteiro (alto: exige carga frontal para conter subesterço de alta), velocidade máxima  (médio: impede cravar no teto 179 para não destruir a final com arrasto).
+                                                         4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.aeroDianteira (151.8), elevado em +6.2 (+4,08%).
+                                                         5. Fundamento físico: . Aumentar o ângulo/carga dianteira amplia  proporcionalmente a  sem adicionar massa inercial, gerando grande ganho de aderência em curvas rápidas, ao custo de arrasto induzido () e maior compressão da suspensão em retas próximas a .
+                                                         6. Referência: Equações de sustentação negativa e arrasto: Katz, J. (1995), Race Car Aerodynamics; Milliken & Milliken (1995), Race Car Vehicle Dynamics. Percentuais 68% (Base) e 75,3% (Final): heurística sem referência publicada.
+                                                         7. Sensibilidade (+10% em  -> ): Como  e  escalam com , +10% de velocidade gera +21% a mais de carga e arrasto (). Para preservar velocidade final e não comprimir demais a frente, seria necessário reduzir aeroDianteira em  a  pontos (133–143).
+aeroTraseira
+                                                            1. Valor final e unidade: 185.0 (mesma unidade não declarada da dianteira).
+Fórmula matemática: Reconstrução exata da Base: 178.3 é 62,00% da faixa [112, 219] (faixa = 107):
+
+
+
+
+No Final, acréscimo heurístico de +6.7 (elevando para 68,22% da faixa) que mantém o balanço aerodinâmico praticamente inalterado (45,99% dianteiro na Base vs 46,06% no Final):
+
+
+                                                            2. 
+$$\text{final} = \text{clamp}(185{,}0;\ 112;\ 219) = 185{,}0\quad (\text{sem corte; } 68{,}22\%\text{ da faixa})$$
+                                                            3. Variáveis de entrada e peso: Velocidade máxima  + potência  (alto: estabilidade direcional e tração em alta), circuito (alto), aeroDianteira (alto: mantém CoP atrás do CoG).
+                                                            4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.aeroTraseira (178.3), elevado em +6.7 (+3,76%).
+                                                            5. Fundamento físico: Mantém o Centro de Pressão (46,1% dianteiro) atrás do Centro de Gravidade (55% dianteiro), criando margem estática aerodinâmica positiva (+8,9% da distância entre eixos) que garante estabilidade direcional em altíssima velocidade. O aumento simultâneo de frente e trás eleva o downforce total em +3,9% (330.1 -> 343.0), sacrificando um pouco da velocidade final em retas de rua.
+                                                            6. Referência: Estabilidade aerodinâmica e balanço CoP/CoG: Katz (1995), Race Car Aerodynamics; Milliken & Milliken (1995), Race Car Vehicle Dynamics. Percentuais 62% e 68,2%: heurística sem referência publicada.
+                                                            7. Sensibilidade (+10% em  -> ): Pelo fator  (+21% em arrasto), exigiria reduzir aeroTraseira em  a  pontos (155–167) caso o objetivo seja atingir a nova velocidade máxima.
+6. Freios
+freioBalanco
+                                                               1. Valor final e unidade: 55.0% (Balanço Dianteiro).
+                                                               2. Fórmula matemática: No Final, foi igualado exatamente ao percentual de peso estático dianteiro (55%), somando +1.0 p.p. à Base:
+$$\text{bruto} = 54{,}0 + 1{,}0 = 55{,}0\quad (\text{numericamente igual a } W_f = 55{,}0\%)$$
+$$\text{final} = \text{clamp}(55{,}0;\ 40;\ 70) = 55{,}0\%\quad (\text{sem corte; } 50{,}0\%\text{ da faixa de } 30\text{ p.p.})$$
+                                                               3. Variáveis de entrada e peso: % peso dianteiro (55%) (muito alto), uso urbano/circuito (médio: busca estabilidade sem travar traseira), balanço aerodinâmico (46% dianteiro — ajuda ligeiramente a segurar a traseira em frenagem de alta).
+                                                               4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.freioBalanco (54%), avançado em +1.0 p.p. (+1,85%) para maior estabilidade em frenagem.
+Fundamento físico — ALERTA CRÍTICO: Na dinâmica veicular real, o peso dinâmico dianteiro em frenagem é:
+
+
+                                                                  5. 
+Com ,  e desaceleração de  (Semi-Slick + downforce), o eixo dianteiro recebe $79{,}7\%$ do peso vertical e o traseiro apenas $20{,}3\%$! Aplicar 55% de força de freio real na frente e 45% atrás causaria travamento imediato das rodas traseiras e rodada. Portanto, 55.0% não é física absoluta de distribuição de torque: só faz sentido em simuladores (como Forza) cujo ponto nominal 50% já embute internamente o dimensionamento físico de fábrica (~68–72% de torque real na frente).
+                                                                  6. Referência: Curva parabólica ideal de distribuição de frenagem: Limpert, R. (2011), Brake Design and Safety (3ª ed., SAE); Gillespie (1992), Fundamentals of Vehicle Dynamics. Regra freioBalanco = W_f = 55%: heurística sem referência publicada (específica de escala de simulador).
+                                                                  7. Sensibilidade (+10% em % peso dianteiro, de 55% para 60,5%): Tanto na regra simplificada quanto na equação de Limpert (mantendo  e ), o balanço dianteiro ideal desloca exatamente os mesmos +5.5 p.p., indo de 55.0% para 60.5%.
+freioPressao
+                                                                     1. Valor final e unidade: 108.0%.
+Fórmula matemática: Escolha empírica de sensação de pedal sobre a Base (não há fórmula física que derive 108% dos inputs):
+
+
+                                                                     2. 
+$$\text{final} = \text{clamp}(108{,}0;\ 80;\ 120) = 108{,}0\%\quad (\text{sem corte; } 70{,}0\%\text{ da faixa})$$
+                                                                     3. Variáveis de entrada e peso: Composto Semi-Slick + downforce (alto: maior limite de aderência antes de travar), velocidade máxima  (médio: exige resposta rápida), uso urbano SIM (baixo — ignorado, pois pressão alta demais facilita travamento em ondulações sem ABS), estilo de pilotagem/uso de ABS (muito alto, porém não informado no enunciado!).
+                                                                     4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.freioPressao (105%), elevado em +3.0 p.p. (+2,86%).
+                                                                     5. Fundamento físico: A desaceleração máxima é limitada pelo atrito pneu-asfalto (), não pela pressão hidráulica além do ponto de travamento. Elevar para 108% apenas aumenta o ganho de torque de frenagem por percentual de curso do pedal (mais mordida inicial, menor margem de modulação antes do travamento).
+                                                                     6. Referência: Limite de aderência vs. torque de frenagem: Limpert (2011), Brake Design and Safety. Alvo 108%: heurística sem referência publicada.
+                                                                     7. Sensibilidade (+10% no coeficiente de atrito  do pneu, ex.: troca para Slick): Permite suportar  a  adicionais de pressão (113%–118%) mantendo a mesma facilidade de modulação no limiar de travamento.
+7. Diferencial
+(Todos os 5 valores do diferencial no Setup Final são o valor da Base elevado em +2 ou +3 p.p. para cravar em múltiplos exatos de 5%.)
+diffDiantAcel
+                                                                        1. Valor final e unidade: 30.0%.
+Fórmula matemática: Ajuste heurístico de arredondamento para múltiplo de 5 sobre a Base:
+
+
+                                                                        2. 
+$$\text{final} = \text{clamp}(30{,}0;\ 0;\ 100) = 30{,}0\%\quad (\text{sem corte})$$
+                                                                        3. Variáveis de entrada e peso: Tração AWD + 0-97 em  (alto), torque  (alto), 55% peso dianteiro (médio-alto: impede bloqueio alto para não agravar subesterço sob acelerador).
+                                                                        4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.diffDiantAcel (28%), elevado em +2.0 p.p. (+7,14%).
+                                                                        5. Fundamento físico: Em aceleração, um LSD dianteiro transfere torque da roda interna descarregada para a externa carregada, gerando tração extra; porém, o torque maior na roda externa cria um momento de guinada (yaw moment) contrário à curva (subesterço sob potência). 30% busca tração na saída sem travar o volante — ainda que o aumento de 28% -> 30% trabalhe levemente contra o combate ao subesterço.
+                                                                        6. Referência: Dinâmica de momento de guinada de LSD: Milliken & Milliken (1995), Race Car Vehicle Dynamics. Valor 30%: heurística sem referência publicada.
+                                                                        7. Sensibilidade (+10% no torque dianteiro efetivo): Se causar patinação da roda interna em saídas lentas, justificaria +2 a +5 p.p. (32%–35%); se gerar subesterço sob acelerador, pediria redução de -3 a -5 p.p. (25%–27%).
+diffDiantDesac
+                                                                           1. Valor final e unidade: 10.0%.
+Fórmula matemática: Ajuste heurístico de arredondamento para múltiplo de 5 sobre a Base:
+
+
+                                                                           2. 
+$$\text{final} = \text{clamp}(10{,}0;\ 0;\ 100) = 10{,}0\%\quad (\text{sem corte})$$
+                                                                           3. Variáveis de entrada e peso: 55% peso dianteiro + AWD (alto: precisa permanecer baixo para não travar o turn-in), velocidade máxima  (médio: pequeno travamento ajuda estabilidade em frenagem forte).
+                                                                           4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.diffDiantDesac (8%), elevado em +2.0 p.p. (+25,0%).
+                                                                           5. Fundamento físico: Travamento dianteiro em desaceleração resiste à diferença de velocidade entre as rodas dianteiras na entrada de curva, gerando subesterço em coast/turn-in. 10% ainda é baixo, mas subir de 8% para 10% sacrifica um pouco de entrada de curva em favor de estabilidade em frenagem de alta.
+                                                                           6. Referência: Momento de guinada de diferencial em desaceleração: Milliken & Milliken (1995), Race Car Vehicle Dynamics. Valor 10%: heurística sem referência publicada.
+                                                                           7. Sensibilidade (+10% em  -> ): Poderia subir apenas +2 a +3 p.p. (12%–13%) por estabilidade em frenagens extremas; em setups de circuito puro em AWD, é comum inclusive reduzir para 0%–5%.
+diffTrasAcel
+                                                                              1. Valor final e unidade: 70.0%.
+Fórmula matemática: Ajuste heurístico de arredondamento para múltiplo de 5 sobre a Base:
+
+
+                                                                              2. 
+$$\text{final} = \text{clamp}(70{,}0;\ 0;\ 100) = 70{,}0\%\quad (\text{sem corte})$$
+                                                                              3. Variáveis de entrada e peso: Torque  e 0-97 em  (muito alto), diffCentro = 70% (~ indo para o eixo traseiro) (alto), composto Semi-Slick (médio-alto), uso urbano SIM (médio: limita bloqueios extremos de 85–100% para evitar chicoteada em pisos irregulares).
+                                                                              4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.diffTrasAcel (68%), elevado em +2.0 p.p. (+2,94%).
+                                                                              5. Fundamento físico: Alto travamento traseiro maximiza a tração bilateral na saída de curva e na arrancada; se a roda externa saturar junto com a interna sob , produz sobreesterço sob potência que ajuda a neutralizar o subesterço do AWD — mas exige cautela em asfalto urbano irregular.
+                                                                              6. Referência: Comportamento de LSD traseiro em aceleração: Milliken & Milliken (1995), Race Car Vehicle Dynamics; Smith (1978), Tune to Win. Valor 70%: heurística sem referência publicada.
+                                                                              7. Sensibilidade (+10% no torque -> ): Em ruas irregulares, mais torque pede redução de -3 a -5 p.p. (65%–67%) para evitar perda abrupta de traseira; em circuito liso, suportaria +2 a +5 p.p. (72%–75%).
+diffTrasDesac
+                                                                                 1. Valor final e unidade: 25.0%.
+Fórmula matemática: Ajuste heurístico de arredondamento para múltiplo de 5 sobre a Base:
+
+
+                                                                                 2. 
+$$\text{final} = \text{clamp}(25{,}0;\ 0;\ 100) = 25{,}0\%\quad (\text{sem corte})$$
+                                                                                 3. Variáveis de entrada e peso: Velocidade máxima  + frenagens fortes (alto), 55% peso dianteiro (alto: traseira fica leve em frenagem), arbTraseira rígida (25.0) (médio: exige mais estabilidade traseira em entrada de curva).
+                                                                                 4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.diffTrasDesac (22%), elevado em +3.0 p.p. (+13,64%).
+                                                                                 5. Fundamento físico: O travamento em desaceleração no eixo traseiro gera momento restaurador de guinada que inibe o sobreesterço por alívio de acelerador (lift-off oversteer) e instabilidade em frenagem combinada (trail braking). Subir para 25% contrabalança a ARB traseira endurecida.
+                                                                                 6. Referência: Estabilidade de guinada por diferencial em coast: Milliken & Milliken (1995), Race Car Vehicle Dynamics. Valor 25%: heurística sem referência publicada.
+                                                                                 7. Sensibilidade (+10% no % peso dianteiro -> 60,5%): Com a traseira ainda mais aliviada na frenagem, pediria +3 a +5 p.p. (28%–30%) para manter estabilidade de entrada.
+diffCentro
+                                                                                    1. Valor final e unidade: 70.0% (fração de torque enviada ao eixo traseiro — convenção padrão de simuladores AWD).
+                                                                                    2. Fórmula matemática: Ajuste heurístico de +2.0 p.p. sobre a Base (arredondado para 70%), que coincide fisicamente com a carga dinâmica traseira em arrancada máxima! Pela transferência longitudinal de carga:
+$$W_{r,\text{din}} = W_r + \frac{h_{CG}}{L}\cdot\frac{a_{0-97}}{g} \approx 0{,}45 + 0{,}18 \times 1{,}57 = 0{,}45 + 0{,}283 = 73{,}3\%$$
+$$\text{bruto} = 68{,}0 + 2{,}0 = 70{,}0 \implies \text{final} = \text{clamp}(70{,}0;\ 0;\ 100) = 70{,}0\%\quad (\text{sem corte})$$
+                                                                                    3. Variáveis de entrada e peso: Aceleração 0-97 em  () e 0-161 em  (muito alto: define transferência dinâmica de peso para trás), 55% peso dianteiro + motor dianteiro (alto: aliviar torque dianteiro reduz subesterço em saída de curva), torque  (alto).
+                                                                                    4. Origem: Derivado de REFERÊNCIA TELEMÉTRICA BASE.diffCentro (68%), elevado em +2.0 p.p. (+2,94%).
+                                                                                    5. Fundamento físico: Na aceleração forte, $\sim 28\text{–}31\%$ do peso total transfere-se para o eixo traseiro, elevando a capacidade de tração traseira de 45% para ~73% do total. Enviar 70% do torque para trás aproxima a distribuição de torque da distribuição dinâmica de carga (maximizando tração no círculo de atrito) e libera os pneus dianteiros para gerar força lateral em saída de curva.
+                                                                                    6. Referência: Transferência longitudinal de carga e círculo de atrito (traction circle): Gillespie (1992), Fundamentals of Vehicle Dynamics; Milliken & Milliken (1995), Race Car Vehicle Dynamics. Arredondamento exato para 70%: heurística sem referência publicada (porém muito bem respaldada pela física acima).
+                                                                                    7. Sensibilidade (+10% na aceleração longitudinal  -> ): A transferência longitudinal sobe +10% ( vai de ~28,3% para ~31,1%, total ~76,1% atrás), justificando mover diffCentro em +2 a +3 p.p. para trás (72%–73%).
+Tabela Consolidada de Auditoria
+Item
+	Fórmula (reconstrução + ajuste observado)
+	Origem
+	Referência
+	Confiança
+	O que você deveria questionar
+	pneuDianteiro
+	clamp(1.90 + 0.05, 1.80, 2.30) = 1.95
+	Derivada da Base (+0.05)
+	Física: Pacejka (2012); Valor: heurística sem referência publicada
+	Média
+	Subir pressão vai contra absorção em ruas irregulares; só se valida olhando temperatura interna/média/externa a quente.
+	pneuTraseiro
+	clamp(1.85 + 0.05, 1.80, 2.30) = 1.90
+	Derivada da Base (+0.05)
+	Física: Pacejka (2012); Valor: heurística sem referência publicada
+	Média
+	Sem telemetria de pressão a quente, subir +0.05 Bar atrás pode reduzir levemente tração no 0–97 com 1069 Nm.
+	camberDianteiro
+	clamp(-1.8 - 0.2, -3.5, -0.5) = -2.0
+	Derivada da Base (-0.2)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Média
+	-2.0° sem curva de ganho de cambagem pode superaquecer borda interna a 394 km/h e piorar frenagem reta.
+	camberTraseiro
+	clamp(-1.3 - 0.2, -3.0, -0.5) = -1.5
+	Derivada da Base (-0.2)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Média
+	-1.5° pode ser agressivo demais para máxima tração longitudinal sob 70% de torque traseiro e 1069 Nm.
+	toeDianteiro
+	clamp(0.08 + 0.02, 0.00, 0.30) = 0.10
+	Derivada da Base (+0.02)
+	Convenção: ISO 8855 / SAE J670; Valor: heurística sem referência publicada
+	Baixa
+	Ambiguidade de sinal: o limite [0.00, 0.30] não define se + é toe-in ou toe-out; o efeito físico é oposto.
+	toeTraseiro
+	clamp(0.15 + 0.05, 0.00, 0.30) = 0.20
+	Derivada da Base (+0.05)
+	Convenção: ISO 8855 / SAE J670; Valor: heurística sem referência publicada
+	Baixa
+	Se + for toe-out, 0.20° é perigoso a 394 km/h; mesmo sendo toe-in, 0.20° adiciona arrasto em reta.
+	casterDianteiro
+	clamp(6.2 + 0.3, 4.5, 8.0) = 6.5
+	Derivada da Base (+0.3, estilo)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Média
+	Valor escolhido sem dados de geometria (KPI/scrub radius); acima de 6.5° pode deixar a direção pesada/nervosa em buracos.
+	arbDianteira
+	clamp(17.8 - 1.3, 1.0, 40.0) = 16.5
+	Derivada da Base (-1.3)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Alta
+	Escala sem unidade física (Nm/°); direção do ajuste é correta, mas magnitude exige teste de balanço em curva.
+	arbTraseira
+	clamp(24.0 + 1.0, 1.0, 40.0) = 25.0
+	Derivada da Base (+1.0)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Média
+	Razão trás/frente de 1.52 ajuda em circuito, mas ARB traseira rígida em ruas irregulares gera perda súbita de tração em buracos assimétricos.
+	molaDianteira
+	Base: 59.1 + 236.4×0.55×0.88 = 173.5; Final: 173.5 - 5.5 = 168.0
+	Derivada da Base (-5.5)
+	Física: Gillespie (1992); Fórmula de faixa: heurística sem referência publicada
+	Média
+	Unidade não especificada; amolecer a mola enquanto aumenta downforce e reduz altura aumenta risco de fim de curso.
+	molaTraseira
+	Base: 59.1 + 236.4×0.45×0.88 = 152.7; Final: 152.7 - 4.7 = 148.0
+	Derivada da Base (-4.7)
+	Física: Gillespie (1992); Fórmula de faixa: heurística sem referência publicada
+	Média
+	Mesma ressalva da dianteira: falta unidade e motion ratio para conferir a frequência natural real (Hz).
+	alturaDianteira
+	Base: 12.1 + 2.7×(1/3) = 13.0; Final: 13.0 - 0.2 = 12.8
+	Derivada da Base (-0.2)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Baixa
+	Contradição direta: baixou o carro para uso urbano ao mesmo tempo que amoleceu molas e aumentou downforce.
+	alturaTraseira
+	Base: 10.8 + 2.7×(4/9) = 12.0; Final: 12.0 - 0.1 = 11.9
+	Derivada da Base (-0.1)
+	Física: Katz (1995); Valor: heurística sem referência publicada
+	Média
+	Menos crítica que a frente (+1.1 cm acima do mínimo), mas ainda reduz curso útil sob squat de 1,57 g + downforce maior.
+	retornoDianteiro
+	clamp(11.0 + 0.5, 4.0, 16.0) = 11.5
+	Derivada da Base (+0.5)
+	Física: Dixon (2007); Valor: heurística sem referência publicada
+	Baixa
+	Contradição física: endureceu retorno (+4,6%) enquanto amoleceu mola (-3,2%), elevando  em ~+6,2% e risco de jacking down urbano.
+	retornoTraseiro
+	clamp(8.8 + 0.2, 4.0, 16.0) = 9.0
+	Derivada da Base (+0.2)
+	Física: Dixon (2007); Valor: heurística sem referência publicada
+	Baixa
+	Mesma inversão de sinal em relação à mola traseira (eleva  em ~+3,9% sem justificativa para piso irregular).
+	compDianteira
+	clamp(6.2 + 0.3, 3.0, 12.0) = 6.5 (56,5% do retorno)
+	Derivada da Base (+0.3)
+	Física: Dixon (2007); Razão 56,5%: heurística sem referência publicada
+	Baixa
+	Contradição urbana: aumentar compressão (+4,8%) com mola mais macia deixa o carro mais seco e propenso a quicar em buracos.
+	compTraseira
+	clamp(4.9 + 0.3, 3.0, 12.0) = 5.2 (57,8% do retorno)
+	Derivada da Base (+0.3)
+	Física: Dixon (2007); Valor: heurística sem referência publicada
+	Baixa
+	Subiu +6,1% enquanto a mola caiu -3,1% ( sobe ~+7,8%), prejudicando absorção de ondulações e tração urbana.
+	aeroDianteira
+	Base: 94 + 85×0.68 = 151.8; Final: 151.8 + 6.2 = 158.0
+	Derivada da Base (+6.2)
+	Física: Katz (1995); Fração 68%/75%: heurística sem referência publicada
+	Média
+	Unidade e velocidade de referência ausentes; aumento de downforce cobra arrasto em retas próximas a 394 km/h.
+	aeroTraseira
+	Base: 112 + 107×0.62 = 178.3; Final: 178.3 + 6.7 = 185.0
+	Derivada da Base (+6.7)
+	Física: Katz (1995); Fração 62%/68%: heurística sem referência publicada
+	Média
+	Elevou arrasto total sem alterar o balanço aero (46,0% -> 46,1%), o que pode limitar a velocidade final em corridas de rua.
+	freioBalanco
+	clamp(54.0 + 1.0, 40, 70) = 55.0 (= W_f)
+	Derivada da Base (+1.0)
+	Física real: Limpert (2011); Escala 55%: heurística sem referência publicada
+	Baixa
+	Crítico: na física real, 55% dianteiro trava a traseira (que fica com ~20–25% do peso); só funciona se 50% na UI já incluir bias de fábrica.
+	freioPressao
+	clamp(105.0 + 3.0, 80, 120) = 108.0
+	Derivada da Base (+3.0, sensação)
+	Física: Limpert (2011); Valor 108%: heurística sem referência publicada
+	Baixa
+	Ajuste puramente de sensação/ABS (não informado se ABS está ligado); acima de 105% sem ABS facilita travamento em ruas irregulares.
+	diffDiantAcel
+	clamp(28.0 + 2.0, 0, 100) = 30.0
+	Derivada da Base (+2.0, arred.)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Média
+	Subir de 28% para 30% parece mero arredondamento para múltiplo de 5 e aumenta ligeiramente subesterço sob potência.
+	diffDiantDesac
+	clamp(8.0 + 2.0, 0, 100) = 10.0
+	Derivada da Base (+2.0, arred.)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Média
+	Em AWD com 55% na frente, subir travamento dianteiro em desaceleração piora turn-in; 0%–5% costuma rotacionar melhor.
+	diffTrasAcel
+	clamp(68.0 + 2.0, 0, 100) = 70.0
+	Derivada da Base (+2.0, arred.)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Alta
+	Bem alinhado à tração de 1069 Nm; questionar apenas se 70% não provoca saída brusca de traseira em piso urbano molhado/irregular.
+	diffTrasDesac
+	clamp(22.0 + 3.0, 0, 100) = 25.0
+	Derivada da Base (+3.0, arred.)
+	Física: Milliken & Milliken (1995); Valor: heurística sem referência publicada
+	Média
+	Coerente para estabilizar frenagem forte, mas também tem cara de arredondamento cosmético para múltiplo de 5.
+	diffCentro
+	clamp(68.0 + 2.0, 0, 100) = 70.0 (vs $W_{r,\text{din}} \approx 73\%$)
+	Derivada da Base (+2.0, arred.)
+	Física: Gillespie (1992), Milliken & Milliken (1995); Valor exato: heurística sem referência publicada
+	Alta
+	Confirmar convenção do jogo (70% = traseira vs dianteira); sob 1,57 g de arrancada, até 72–75% atrás ainda seria fisicamente justificável.
+	No conjunto, o SETUP FINAL A AUDITAR não foi recalculado do zero por um modelo físico independente: ele é uma edição cosmética/heurística ancorada na REFERÊNCIA TELEMÉTRICA BASE, em que quase todos os parâmetros receberam arredondamentos limpos e pequenos deslocamentos para deixar o carro "mais esportivo para circuito" — o que acabou criando quatro contradições concretas de engenharia que você deveria corrigir antes de aprovar o pipeline ou o setup: (1) amolecer molas enquanto endurece amortecimento de compressão/retorno e abaixa o carro para uso urbano, (2) aceitar freioBalanco = 55% sem documentar o offset interno do simulador, (3) deixar o sinal de toe indefinido no intervalo [0.00, 0.30], e (4) aumentar bloqueio dianteiro de diferencial (diffDiantAcel/Desac) enquanto tenta combater subesterço na suspensão.

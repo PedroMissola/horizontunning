@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO_TAGS_INICIO -->
+    <title>Cockpit de Telemetria e Diagramas Técnicos | Horizon Tuning</title>
+    <meta name="description" content="Visão geral do setup do veículo ativo: índice de saúde técnica, tempos de 0 a 97 e 0 a 161 km/h, grip mecânico, downforce, diagramas de suspensão, aerodinâmica e transmissão e gráficos de tração.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:site_name" content="Horizon Tuning">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:title" content="Cockpit de Telemetria e Diagramas Técnicos | Horizon Tuning">
+    <meta property="og:description" content="Visão geral do setup do veículo ativo: índice de saúde técnica, tempos de 0 a 97 e 0 a 161 km/h, grip mecânico, downforce, diagramas de suspensão, aerodinâmica e transmissão e gráficos de tração.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Cockpit de Telemetria e Diagramas Técnicos | Horizon Tuning">
+    <meta name="twitter:description" content="Visão geral do setup do veículo ativo: índice de saúde técnica, tempos de 0 a 97 e 0 a 161 km/h, grip mecânico, downforce, diagramas de suspensão, aerodinâmica e transmissão e gráficos de tração.">
+    <script type="application/json" id="seo-paginas">{"cockpit":{"titulo":"Cockpit de Telemetria e Diagramas Técnicos | Horizon Tuning","descricao":"Visão geral do setup do veículo ativo: índice de saúde técnica, tempos de 0 a 97 e 0 a 161 km/h, grip mecânico, downforce, diagramas de suspensão, aerodinâmica e transmissão e gráficos de tração."},"tuning":{"titulo":"Tuning Manual e Limites Mínimos e Máximos | Horizon Tuning","descricao":"Ajuste pressão dos pneus, cambagem, convergência, caster, molas, barras estabilizadoras, amortecedores, aerodinâmica, freios e diferenciais, com ficha técnica base e limites mínimos e máximos validados por peça."},"auditoria":{"titulo":"Auditoria de Pista e Saúde Dinâmica do Setup | Horizon Tuning","descricao":"Eficiência por subsistema, curva de eficiência de rolagem do chassi, envelope de utilização dos limites configurados e diagnósticos técnicos com recomendações para o setup ativo."},"garagem":{"titulo":"Garagem de Veículos e Setups Salvos | Horizon Tuning","descricao":"Gerenciamento dos veículos cadastrados e da biblioteca de setups salvos: salvar, carregar, exportar em JSON e excluir setups do veículo ativo."},"agente":{"titulo":"Configuração do Agente de Engenharia IA | Horizon Tuning","descricao":"Parâmetros do agente de engenharia por inteligência artificial: perfil técnico, temperatura de inferência, critério prioritário de otimização e credenciais do modelo."}}</script>
+    <!-- SEO_TAGS_FIM -->
+
+    <!-- Preconnect para Fontes e CDNs de Renderização -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js para Gráficos Técnicos Dinâmicos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Estilos Técnicos Sóbrios -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./css/style.css">
+
+    <!-- Favicons & Manifesto PWA -->
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon/favicon-16x16.png">
+    <link rel="manifest" href="./assets/favicon/site.webmanifest">
+    <meta name="theme-color" content="#0d0d0d">
+</head>
+
+<body class="bg-[#0a0a0a] text-neutral-100 min-h-screen flex flex-col antialiased selection:bg-neutral-200 selection:text-black">
+    <!-- Link de Acessibilidade: Pular para Conteúdo Principal (WCAG 2.2 AA) -->
+    <a href="#conteudo-principal" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:font-bold focus:rounded focus:shadow-xl">Pular para o conteúdo principal</a>
+
+    <!-- HEADER SUPERIOR TÉCNICO -->
+    <header class="bg-[#0d0d0d] border-b border-neutral-800 px-4 md:px-8 py-3 sticky top-0 z-50">
+        <div class="flex flex-wrap items-center justify-between gap-4 max-w-screen-2xl mx-auto w-full">
+
+            <!-- Identidade Técnica -->
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-neutral-900 border border-neutral-700 text-white rounded-lg">
+                    <i data-lucide="gauge" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="text-base md:text-lg font-bold text-white tracking-tight uppercase">
+                            Horizon Tuning
+                        </h1>
+                        <span class="text-[10px] bg-neutral-900 text-neutral-300 border border-neutral-700 px-2 py-0.5 rounded font-mono uppercase font-semibold">
+                            Engenharia &amp; Telemetria
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-medium">Sistema Técnico de Calibração e Análise Dinâmica</p>
+                </div>
+            </div>
+
+            <!-- Seletor de Veículo Ativo e Indicador Funcional de Saúde -->
+            <div class="flex items-center gap-3 bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-1.5">
+                <div id="header-brand-logo" class="flex-shrink-0 w-7 h-7 flex items-center justify-center">
+                    <div class="flex items-center justify-center rounded-md bg-neutral-900 border border-neutral-700 w-7 h-7 p-1">
+                        <svg viewBox="0 0 120 48" class="w-full h-full text-neutral-200 fill-none stroke-current" stroke-width="3.5" stroke-linecap="round"><circle cx="28" cy="24" r="16"/><circle cx="48" cy="24" r="16"/><circle cx="68" cy="24" r="16"/><circle cx="88" cy="24" r="16"/></svg>
+                    </div>
+                </div>
+                <div class="min-w-0 pr-2">
+                    <div class="flex items-center gap-2">
+                        <select id="seletorCarroGaragem" onchange="selecionarCarroDaGaragem(this.value)" aria-label="Selecionar veículo ativo da garagem"
+                            class="bg-transparent text-xs font-bold text-white outline-none cursor-pointer max-w-[230px] truncate pr-1">
+                            <option value="1" class="bg-neutral-900 text-white">Audi RS 3 Sedan 2020 (955 kW • AWD)</option>
+                        </select>
+                    </div>
+                    <p id="header-carro-specs" class="text-[10px] text-neutral-400 font-mono truncate">AWD • 955 kW • 394 km/h</p>
+                </div>
+                <div class="border-l border-neutral-800 pl-2.5 flex items-center gap-1.5" title="Índice de Saúde Técnica do Setup">
+                    <span id="badge-health-score-header" class="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-emerald-950/60 border border-emerald-500/40 text-emerald-400">
+                        96 pts
+                    </span>
+                </div>
+            </div>
+
+            <!-- Ação Técnica Global (Sem botão Salvar Setup aqui; Salvar Setup é exclusivo da Garagem) -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="executarCalculo('automatico', 'btn-calculo-automatico')" id="btn-calculo-automatico"
+                    class="bg-neutral-900 hover:bg-neutral-800 text-neutral-100 font-bold text-xs px-3.5 py-2 rounded-lg border border-neutral-700 flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="calculator" class="w-4 h-4"></i> Cálculo Automático
+                </button>
+                <button onclick="executarCalculo('agente', 'btn-calculo-agente')" id="btn-calculo-agente"
+                    class="bg-neutral-900 hover:bg-neutral-800 text-neutral-100 font-bold text-xs px-3.5 py-2 rounded-lg border border-neutral-700 flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="bot" class="w-4 h-4"></i> Cálculo do Agente
+                </button>
+                <button onclick="executarCalculo('combinado', 'btn-calculo-combinado')" id="btn-calculo-combinado"
+                    class="bg-white hover:bg-neutral-200 text-black font-bold text-xs px-3.5 py-2 rounded-lg border border-neutral-300 flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="cpu" class="w-4 h-4"></i> Agente + Automático
+                </button>
+            </div>
+        </div>
+
+        <!-- BARRA PRINCIPAL DE NAVEGAÇÃO DE PÁGINAS -->
+        <nav class="max-w-screen-2xl mx-auto w-full mt-3 pt-2 border-t border-neutral-800 flex items-center gap-1.5 overflow-x-auto custom-scrollbar" aria-label="Navegação Principal do Sistema">
+            <button id="nav-btn-cockpit" onclick="navegarPara('cockpit')"
+                class="nav-tab-btn active px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 whitespace-nowrap border border-neutral-700">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> 1. Cockpit &amp; Visão Geral
+            </button>
+            <button id="nav-btn-tuning" onclick="navegarPara('tuning')"
+                class="nav-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 whitespace-nowrap border border-transparent">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> 2. Tuning &amp; Limites
+            </button>
+            <button id="nav-btn-auditoria" onclick="navegarPara('auditoria')"
+                class="nav-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 whitespace-nowrap border border-transparent">
+                <i data-lucide="activity" class="w-4 h-4"></i> 3. Auditoria de Pista &amp; Saúde
+            </button>
+            <button id="nav-btn-garagem" onclick="navegarPara('garagem')"
+                class="nav-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 whitespace-nowrap border border-transparent">
+                <i data-lucide="warehouse" class="w-4 h-4"></i> 4. Garagem &amp; Carros Salvos
+            </button>
+            <button id="nav-btn-agente" onclick="navegarPara('agente')"
+                class="nav-tab-btn px-3.5 py-2 rounded-md text-xs font-semibold flex items-center gap-2 whitespace-nowrap border border-transparent">
+                <i data-lucide="bot" class="w-4 h-4"></i> 5. Configuração do Agente IA
+            </button>
+        </nav>
+    </header>
+
+    <!-- CORPO PRINCIPAL -->
+    <main id="conteudo-principal" class="flex-grow max-w-screen-2xl mx-auto w-full p-4 md:p-8">
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 1: COCKPIT & VISÃO GERAL -->
+        <!-- ========================================================= -->
+        <section id="visao-cockpit" class="visao-conteudo space-y-6">
+
+            <!-- Painel Resumo do Veículo Ativo + Saúde Operacional -->
+            <div class="glass-panel rounded-xl p-6">
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                    <div class="flex items-center gap-4">
+                        <div id="hero-car-logo" class="p-1 w-12 h-12 flex-shrink-0 flex items-center justify-center">
+                            <div class="flex items-center justify-center rounded-md bg-neutral-900 border border-neutral-700 w-12 h-12 p-2">
+                                <svg viewBox="0 0 120 48" class="w-full h-full text-neutral-200 fill-none stroke-current" stroke-width="3.5" stroke-linecap="round"><circle cx="28" cy="24" r="16"/><circle cx="48" cy="24" r="16"/><circle cx="68" cy="24" r="16"/><circle cx="88" cy="24" r="16"/></svg>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-neutral-800 text-neutral-200 font-bold border border-neutral-700">Unidade em Bancada</span>
+                                <span id="txt-telemetriaModo" class="text-[10px] font-mono text-neutral-400 uppercase">Circuito e Rua • Urbano</span>
+                            </div>
+                            <h2 id="hero-car-nome" class="text-xl md:text-2xl font-bold text-white tracking-tight mt-1">Audi RS 3 Sedan 2020 (955 kW / 1069 Nm)</h2>
+                            <p id="hero-car-specs" class="text-xs text-neutral-400 font-mono mt-0.5">955 kW (~1298 cv) • 1069 Nm • AWD • 1449 kg</p>
+                        </div>
+                    </div>
+
+                    <!-- Indicador de Saúde e Comportamento em Curva -->
+                    <div class="flex items-center gap-5 bg-[#111111] border border-neutral-800 rounded-lg px-5 py-3">
+                        <div class="text-center">
+                            <span class="text-[10px] uppercase font-bold text-neutral-400 tracking-wider block">Índice de Saúde</span>
+                            <div class="flex items-baseline justify-center gap-1">
+                                <span id="hero-score-num" class="text-3xl font-black text-emerald-400 font-mono">96</span>
+                                <span class="text-xs text-neutral-500 font-mono">/100</span>
+                            </div>
+                        </div>
+                        <div class="border-l border-neutral-800 pl-4 space-y-1">
+                            <span class="text-[10px] text-neutral-400 block font-semibold uppercase">Balanço Dinâmico:</span>
+                            <span id="txt-comportamento-curva" class="text-xs font-bold text-white block">Neutro Equilibrado</span>
+                            <div class="w-36 h-1.5 bg-neutral-800 rounded-sm relative mt-1 border border-neutral-700">
+                                <div class="absolute left-1/2 top-0 bottom-0 w-px bg-neutral-500"></div>
+                                <div id="pino-balanco-curva" class="w-2.5 h-2.5 bg-white border border-black rounded-sm absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all" style="left: 50%;"></div>
+                            </div>
+                            <div class="flex justify-between text-[9px] font-mono text-neutral-500 pt-0.5">
+                                <span>Sobreesterço</span>
+                                <span>Neutro</span>
+                                <span>Subesterço</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navegação Rápida Técnica -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="navegarPara('tuning')"
+                            class="px-4 py-2 rounded-lg bg-white hover:bg-neutral-200 text-black font-bold text-xs flex items-center gap-2 transition-colors">
+                            <i data-lucide="sliders" class="w-4 h-4"></i> Configurar Tuning &amp; Limites
+                        </button>
+                        <button onclick="navegarPara('auditoria')"
+                            class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700 font-semibold text-xs flex items-center gap-2 transition-colors">
+                            <i data-lucide="activity" class="w-4 h-4"></i> Auditoria de Pista
+                        </button>
+                        <button onclick="navegarPara('garagem')"
+                            class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700 font-semibold text-xs flex items-center gap-2 transition-colors">
+                            <i data-lucide="warehouse" class="w-4 h-4"></i> Garagem &amp; Setups
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Relatório Técnico do Agente IA (Sem botão Salvar Setup aqui) -->
+            <article id="card-relatorio-gemini-cockpit" class="hidden glass-panel border-neutral-700 rounded-xl p-5 bg-[#141414]">
+                <div class="flex items-center justify-between border-b border-neutral-800 pb-3 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 bg-neutral-900 text-blue-400 border border-blue-500/30 rounded-lg">
+                            <i data-lucide="cpu" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xs font-bold text-white uppercase tracking-wider">Relatório Técnico de Telemetria Aplicada</h3>
+                            <p id="gemini-subtitulo-modelo" class="text-[11px] text-neutral-400 font-mono">Análise de Engenharia</p>
+                        </div>
+                    </div>
+                    <button onclick="navegarPara('garagem')" class="text-xs bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700 font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                        <i data-lucide="warehouse" class="w-3.5 h-3.5"></i> Ir para Garagem
+                    </button>
+                </div>
+                <p id="gemini-resumo-geral" class="text-xs text-neutral-200 leading-relaxed mb-3 bg-[#0d0d0d] p-3.5 rounded-lg border border-neutral-800"></p>
+                <div id="gemini-revisao-bloco" class="hidden mb-3 bg-[#0d0d0d] p-3.5 rounded-lg border border-neutral-800 space-y-2"></div>
+                <div id="gemini-modulos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+            </article>
+
+            <!-- Indicadores Numéricos de Telemetria em Tempo Real -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                <div class="glass-panel p-3.5 rounded-lg text-center">
+                    <span class="text-[10px] uppercase font-bold text-neutral-400 block mb-1">0 a 97 km/h</span>
+                    <span id="m-tempo-0a97" class="text-base font-bold text-white font-mono">1.750s</span>
+                </div>
+                <div class="glass-panel p-3.5 rounded-lg text-center">
+                    <span class="text-[10px] uppercase font-bold text-neutral-400 block mb-1">0 a 161 km/h</span>
+                    <span id="m-tempo-0a161" class="text-base font-bold text-white font-mono">3.567s</span>
+                </div>
+                <div class="glass-panel p-3.5 rounded-lg text-center">
+                    <span class="text-[10px] uppercase font-bold text-neutral-400 block mb-1">Vel. Máxima</span>
+                    <span id="m-vel-maxima" class="text-base font-bold text-white font-mono">394 km/h</span>
+                </div>
+                <div class="glass-panel p-3.5 rounded-lg text-center">
+                    <span class="text-[10px] uppercase font-bold text-neutral-400 block mb-1">Grip Mecânico</span>
+                    <span id="m-grip-mecanico" class="text-base font-bold text-white font-mono">1.35 G</span>
+                </div>
+                <div class="glass-panel p-3.5 rounded-lg text-center">
+                    <span class="text-[10px] uppercase font-bold text-neutral-400 block mb-1">Grip Alta Vel.</span>
+                    <span id="m-grip-altavel" class="text-base font-bold text-white font-mono">1.58 G</span>
+                </div>
+                <div class="glass-panel p-3.5 rounded-lg text-center">
+                    <span class="text-[10px] uppercase font-bold text-neutral-400 block mb-1">Downforce Total</span>
+                    <span id="m-downforce" class="text-base font-bold text-white font-mono">328 kgf</span>
+                </div>
+                <div class="glass-panel p-3.5 rounded-lg text-center">
+                    <span class="text-[10px] uppercase font-bold text-neutral-400 block mb-1">Eficiência Tração</span>
+                    <span id="m-eficiencia-tracao" class="text-base font-bold text-emerald-400 font-mono">92%</span>
+                </div>
+            </div>
+
+            <!-- 4 Diagramas Técnicos Automotivos Detalhados (CAD / Engenharia) -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-xs font-bold text-neutral-200 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="compass" class="w-4 h-4 text-neutral-400"></i> Diagramas Técnicos de Geometria, Suspensão, Aerodinâmica e Transmissão
+                    </h3>
+                    <span class="text-[11px] font-mono text-neutral-400">Clique em qualquer diagrama para abrir a bancada do subsistema</span>
+                </div>
+                <div id="diagramas-blueprint-svg" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Gráficos Técnicos Dinâmicos em Tempo Real -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="glass-panel rounded-xl p-4 space-y-2">
+                    <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+                        <div>
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider">Curva Dinâmica de Força Trativa vs Limite de Aderência</h4>
+                            <p class="text-[10px] text-neutral-400 font-mono">Calculado a partir da potência, torque, transmissão, pneus e carga vertical</p>
+                        </div>
+                        <span id="badge-status-tracao-chart" class="status-badge status-success">Tração Estável</span>
+                    </div>
+                    <div class="h-56 w-full relative">
+                        <canvas id="chartCurvaMotorTracao" role="img" aria-label="Gráfico de Curva Dinâmica de Força Trativa versus Limite de Aderência"><p class="sr-only">Gráfico de linhas exibindo a força trativa nas rodas comparada com o limite de atrito estático dos pneus por faixa de velocidade.</p></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-4 space-y-2">
+                    <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+                        <div>
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider">Progressão Aerodinâmica (Downforce por Velocidade)</h4>
+                            <p class="text-[10px] text-neutral-400 font-mono">Carga vertical dianteira, traseira e total até a velocidade máxima configurada</p>
+                        </div>
+                        <span id="badge-status-aero-chart" class="text-[11px] font-mono text-neutral-300 bg-neutral-900 border border-neutral-700 px-2 py-0.5 rounded">Balanço Aero</span>
+                    </div>
+                    <div class="h-56 w-full relative">
+                        <canvas id="chartAeroDownforce" role="img" aria-label="Gráfico de Progressão Aerodinâmica e Carga Vertical por Velocidade"><p class="sr-only">Gráfico de áreas comparando o downforce no eixo dianteiro, no eixo traseiro e a sustentação negativa total até a velocidade máxima.</p></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 2: TUNING & LIMITES (PAINÉIS LADO A LADO) -->
+        <!-- ========================================================= -->
+        <section id="visao-tuning" class="visao-conteudo hidden space-y-6">
+
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2 uppercase tracking-tight">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-neutral-300"></i> Bancada de Tuning &amp; Limites
+                    </h2>
+                    <p class="text-xs text-neutral-400">
+                        Veículo, contexto e componentes no mesmo fluxo: ligue ou desligue cada campo, defina as faixas e rode o pipeline de cálculo.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="badge-status-limites-header" class="status-badge status-success">Limites Validados</span>
+                </div>
+            </header>
+
+            <!-- ABAS DA BANCADA 2.0 -->
+            <nav class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Etapas da bancada">
+                <button id="bancada-tab-veiculo" type="button" role="tab" aria-selected="true" aria-controls="bancada-painel-veiculo"
+                    onclick="mudarAbaBancada('veiculo', this)"
+                    class="bancada-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-black border border-white transition-colors">
+                    1. Veículo &amp; Contexto
+                </button>
+                <button id="bancada-tab-componentes" type="button" role="tab" aria-selected="false" aria-controls="bancada-painel-componentes"
+                    onclick="mudarAbaBancada('componentes', this)"
+                    class="bancada-tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800 transition-colors">
+                    2. Componentes &amp; Limites
+                </button>
+            </nav>
+
+            <!-- PIPELINE DA BANCADA -->
+            <div class="glass-panel rounded-xl p-3.5">
+                <ol id="bancada-pipeline" class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                    <li data-step="input" class="px-2.5 py-1 rounded-full border border-neutral-800 text-neutral-400">1. Input Validado</li>
+                    <li data-step="engine" class="px-2.5 py-1 rounded-full border border-neutral-800 text-neutral-400">2. Cálculo Base</li>
+                    <li data-step="agent" class="px-2.5 py-1 rounded-full border border-neutral-800 text-neutral-400">3. Auditoria do Agente</li>
+                    <li data-step="ready" class="px-2.5 py-1 rounded-full border border-neutral-800 text-neutral-400">4. Pronto</li>
+                </ol>
+            </div>
+
+            <!-- PAINEL 1: VEÍCULO & CONTEXTO -->
+            <div id="bancada-painel-veiculo" class="space-y-6">
+                <div id="bancada-slot-ficha" class="space-y-6"></div>
+            </div>
+
+            <!-- PAINEL 2: COMPONENTES & LIMITES -->
+            <div id="bancada-painel-componentes" class="hidden space-y-6">
+
+            <!-- COMPOSIÇÃO LADO A LADO: TUNING MANUAL (ESQUERDA) + FICHA BASE & LIMITES (DIREITA) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+                <!-- ===================================================== -->
+                <!-- PAINEL ESQUERDO: CONFIGURAÇÕES MANUAIS DE TUNING -->
+                <!-- ===================================================== -->
+                <div class="xl:col-span-6 glass-panel rounded-xl p-5 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i data-lucide="wrench" class="w-4 h-4 text-neutral-300"></i> Ajustes dos Componentes
+                            </h3>
+                            <p class="text-[11px] text-neutral-400">Calibração fina dos subsistemas restrita aos limites mínimos e máximos ativos. Desligue o que o carro não permite ajustar.</p>
+                        </div>
+                        <span class="text-[10px] font-mono text-neutral-400 bg-neutral-900 border border-neutral-800 px-2 py-1 rounded">Tempo Real</span>
+                    </div>
+
+                    <!-- Abas de Categorias do Ajuste Manual (SEM Ficha Técnica duplicada) -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
+                        <button onclick="mudarAbaTuning('pneus', this)" class="tuning-aba-btn px-3 py-1.5 rounded text-xs font-bold bg-white text-black whitespace-nowrap transition-colors">
+                            Pneus
+                        </button>
+                        <button onclick="mudarAbaTuning('alinhamento', this)" class="tuning-aba-btn px-3 py-1.5 rounded text-xs font-semibold bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800 whitespace-nowrap transition-colors">
+                            Alinhamento
+                        </button>
+                        <button onclick="mudarAbaTuning('suspensao', this)" class="tuning-aba-btn px-3 py-1.5 rounded text-xs font-semibold bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800 whitespace-nowrap transition-colors">
+                            Molas &amp; Altura
+                        </button>
+                        <button onclick="mudarAbaTuning('amortecedores', this)" class="tuning-aba-btn px-3 py-1.5 rounded text-xs font-semibold bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800 whitespace-nowrap transition-colors">
+                            Amortecimento
+                        </button>
+                        <button onclick="mudarAbaTuning('aero', this)" class="tuning-aba-btn px-3 py-1.5 rounded text-xs font-semibold bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800 whitespace-nowrap transition-colors">
+                            Aerodinâmica
+                        </button>
+                        <button onclick="mudarAbaTuning('freios', this)" class="tuning-aba-btn px-3 py-1.5 rounded text-xs font-semibold bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800 whitespace-nowrap transition-colors">
+                            Freios
+                        </button>
+                        <button onclick="mudarAbaTuning('diferencial', this)" class="tuning-aba-btn px-3 py-1.5 rounded text-xs font-semibold bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800 whitespace-nowrap transition-colors">
+                            Diferencial
+                        </button>
+                    </div>
+
+                    <!-- Conteúdo das Categorias Manuais -->
+                    <div class="min-h-[420px] flex flex-col justify-between space-y-4">
+
+                        <!-- CATEGORIA 1: PNEUS -->
+                        <div id="tuning-aba-pneus" class="tuning-aba-conteudo space-y-4">
+                            <div class="flex justify-between items-center border-b border-neutral-800 pb-2">
+                                <h4 class="text-xs font-bold text-neutral-200 uppercase tracking-wider">Pressão a Frio / Operacional dos Pneus (Bar)</h4>
+                                <span id="badge-lim-pneu" class="text-[11px] font-mono text-neutral-400">Min: 1.0 | Max: 3.5 Bar</span>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4">
+                                <div class="bg-[#111111] p-4 rounded-lg border border-neutral-800 space-y-2.5">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="pneuDianteiro" class="font-semibold text-neutral-200 cursor-pointer">Pressão Pneu Dianteiro</label>
+                                        <span id="txt-pneuDianteiro" class="font-mono font-bold text-white">1.95 Bar</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <input type="range" id="pneuDianteiro" min="1.0" max="3.5" step="0.05" value="1.95"
+                                            oninput="syncVar('pneuDianteiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="pneuDianteiro_num" aria-label="Ajuste numérico de pneuDianteiro" min="1.0" max="3.5" step="0.05" value="1.95"
+                                            oninput="syncVar('pneuDianteiro', this.value); atualizarInterface()"
+                                            class="w-24 bg-neutral-900 border border-neutral-700 rounded p-1.5 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-4 rounded-lg border border-neutral-800 space-y-2.5">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="pneuTraseiro" class="font-semibold text-neutral-200 cursor-pointer">Pressão Pneu Traseiro</label>
+                                        <span id="txt-pneuTraseiro" class="font-mono font-bold text-white">1.85 Bar</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <input type="range" id="pneuTraseiro" min="1.0" max="3.5" step="0.05" value="1.85"
+                                            oninput="syncVar('pneuTraseiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="pneuTraseiro_num" aria-label="Ajuste numérico de pneuTraseiro" min="1.0" max="3.5" step="0.05" value="1.85"
+                                            oninput="syncVar('pneuTraseiro', this.value); atualizarInterface()"
+                                            class="w-24 bg-neutral-900 border border-neutral-700 rounded p-1.5 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CATEGORIA 2: ALINHAMENTO -->
+                        <div id="tuning-aba-alinhamento" class="tuning-aba-conteudo hidden space-y-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-neutral-800 pb-2">
+                                <h4 class="text-xs font-bold text-neutral-200 uppercase tracking-wider">Geometria de Alinhamento (Cambagem, Toe &amp; Caster)</h4>
+                                <div class="flex flex-wrap gap-2 text-[10px] font-mono text-neutral-400">
+                                    <span id="badge-lim-camber">Camber: -5.0° a 5.0°</span>
+                                    <span>•</span>
+                                    <span id="badge-lim-toe">Toe: -5.0° a 5.0°</span>
+                                    <span>•</span>
+                                    <span id="badge-lim-caster">Caster: 1.0° a 7.0°</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="camberDianteiro" class="font-semibold text-neutral-200 cursor-pointer">Cambagem Dianteira</label>
+                                        <span id="txt-camberDianteiro" class="font-mono font-bold text-white">-2.1°</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="camberDianteiro" min="-5.0" max="5.0" step="0.1" value="-2.1"
+                                            oninput="syncVar('camberDianteiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="camberDianteiro_num" aria-label="Ajuste numérico de camberDianteiro" min="-5.0" max="5.0" step="0.1" value="-2.1"
+                                            oninput="syncVar('camberDianteiro', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="camberTraseiro" class="font-semibold text-neutral-200 cursor-pointer">Cambagem Traseira</label>
+                                        <span id="txt-camberTraseiro" class="font-mono font-bold text-white">-1.4°</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="camberTraseiro" min="-5.0" max="5.0" step="0.1" value="-1.4"
+                                            oninput="syncVar('camberTraseiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="camberTraseiro_num" aria-label="Ajuste numérico de camberTraseiro" min="-5.0" max="5.0" step="0.1" value="-1.4"
+                                            oninput="syncVar('camberTraseiro', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="toeDianteiro" class="font-semibold text-neutral-200 cursor-pointer">Toe Dianteiro (Convergência)</label>
+                                        <span id="txt-toeDianteiro" class="font-mono font-bold text-white">-0.10°</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="toeDianteiro" min="-5.0" max="5.0" step="0.05" value="-0.10"
+                                            oninput="syncVar('toeDianteiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="toeDianteiro_num" aria-label="Ajuste numérico de toeDianteiro" min="-5.0" max="5.0" step="0.05" value="-0.10"
+                                            oninput="syncVar('toeDianteiro', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="toeTraseiro" class="font-semibold text-neutral-200 cursor-pointer">Toe Traseiro (Convergência)</label>
+                                        <span id="txt-toeTraseiro" class="font-mono font-bold text-white">0.15°</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="toeTraseiro" min="-5.0" max="5.0" step="0.05" value="0.15"
+                                            oninput="syncVar('toeTraseiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="toeTraseiro_num" aria-label="Ajuste numérico de toeTraseiro" min="-5.0" max="5.0" step="0.05" value="0.15"
+                                            oninput="syncVar('toeTraseiro', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="col-span-full bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="casterDianteiro" class="font-semibold text-neutral-200 cursor-pointer">Caster Dianteiro Positivo</label>
+                                        <span id="txt-casterDianteiro" class="font-mono font-bold text-white">6.2°</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="casterDianteiro" min="1.0" max="7.0" step="0.1" value="6.2"
+                                            oninput="syncVar('casterDianteiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="casterDianteiro_num" aria-label="Ajuste numérico de casterDianteiro" min="1.0" max="7.0" step="0.1" value="6.2"
+                                            oninput="syncVar('casterDianteiro', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CATEGORIA 3: MOLAS, ARB & ALTURA -->
+                        <div id="tuning-aba-suspensao" class="tuning-aba-conteudo hidden space-y-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-neutral-800 pb-2">
+                                <h4 class="text-xs font-bold text-neutral-200 uppercase tracking-wider">Molas, Barras Estabilizadoras (ARB) &amp; Altura</h4>
+                                <div class="flex flex-wrap gap-2 text-[10px] font-mono text-neutral-400">
+                                    <span id="badge-lim-mola">Molas: 59.1-295.5</span>
+                                    <span>•</span>
+                                    <span id="badge-lim-arb">ARB: 1.0-65.0</span>
+                                    <span>•</span>
+                                    <span id="badge-lim-altura">Alt: 10.8-14.8 cm</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="molaDianteira" class="font-semibold text-neutral-200 cursor-pointer">Mola Dianteira (N/mm)</label>
+                                        <span id="txt-molaDianteira" class="font-mono font-bold text-white">168.0</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="molaDianteira" min="59.1" max="295.5" step="0.1" value="168.0"
+                                            oninput="syncVar('molaDianteira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="molaDianteira_num" aria-label="Ajuste numérico de molaDianteira" min="59.1" max="295.5" step="0.1" value="168.0"
+                                            oninput="syncVar('molaDianteira', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="molaTraseira" class="font-semibold text-neutral-200 cursor-pointer">Mola Traseira (N/mm)</label>
+                                        <span id="txt-molaTraseira" class="font-mono font-bold text-white">144.5</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="molaTraseira" min="59.1" max="295.5" step="0.1" value="144.5"
+                                            oninput="syncVar('molaTraseira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="molaTraseira_num" aria-label="Ajuste numérico de molaTraseira" min="59.1" max="295.5" step="0.1" value="144.5"
+                                            oninput="syncVar('molaTraseira', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="arbDianteira" class="font-semibold text-neutral-200 cursor-pointer">Barra Estabilizadora Diant. (ARB)</label>
+                                        <span id="txt-arbDianteira" class="font-mono font-bold text-white">26.5</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="arbDianteira" min="1.0" max="65.0" step="0.1" value="26.5"
+                                            oninput="syncVar('arbDianteira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="arbDianteira_num" aria-label="Ajuste numérico de arbDianteira" min="1.0" max="65.0" step="0.1" value="26.5"
+                                            oninput="syncVar('arbDianteira', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="arbTraseira" class="font-semibold text-neutral-200 cursor-pointer">Barra Estabilizadora Tras. (ARB)</label>
+                                        <span id="txt-arbTraseira" class="font-mono font-bold text-white">38.0</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="arbTraseira" min="1.0" max="65.0" step="0.1" value="38.0"
+                                            oninput="syncVar('arbTraseira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="arbTraseira_num" aria-label="Ajuste numérico de arbTraseira" min="1.0" max="65.0" step="0.1" value="38.0"
+                                            oninput="syncVar('arbTraseira', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="alturaDianteira" class="font-semibold text-neutral-200 cursor-pointer">Altura Livre Dianteira (cm)</label>
+                                        <span id="txt-alturaDianteira" class="font-mono font-bold text-white">13.0 cm</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="alturaDianteira" min="12.1" max="14.8" step="0.1" value="13.0"
+                                            oninput="syncVar('alturaDianteira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="alturaDianteira_num" aria-label="Ajuste numérico de alturaDianteira" min="12.1" max="14.8" step="0.1" value="13.0"
+                                            oninput="syncVar('alturaDianteira', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="alturaTraseira" class="font-semibold text-neutral-200 cursor-pointer">Altura Livre Traseira (cm)</label>
+                                        <span id="txt-alturaTraseira" class="font-mono font-bold text-white">12.1 cm</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="alturaTraseira" min="10.8" max="13.5" step="0.1" value="12.1"
+                                            oninput="syncVar('alturaTraseira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="alturaTraseira_num" aria-label="Ajuste numérico de alturaTraseira" min="10.8" max="13.5" step="0.1" value="12.1"
+                                            oninput="syncVar('alturaTraseira', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CATEGORIA 4: AMORTECEDORES -->
+                        <div id="tuning-aba-amortecedores" class="tuning-aba-conteudo hidden space-y-4">
+                            <div class="flex justify-between items-center border-b border-neutral-800 pb-2">
+                                <h4 class="text-xs font-bold text-neutral-200 uppercase tracking-wider">Hidráulica de Amortecimento (Retorno e Compressão)</h4>
+                                <span id="badge-lim-amort" class="text-[11px] font-mono text-neutral-400">Min: 1.0 | Max: 20.0</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="retornoDianteiro" class="font-semibold text-neutral-200 cursor-pointer">Retorno Dianteiro (Rebound)</label>
+                                        <span id="txt-retornoDianteiro" class="font-mono font-bold text-white">10.6</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="retornoDianteiro" min="1.0" max="20.0" step="0.1" value="10.6"
+                                            oninput="syncVar('retornoDianteiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="retornoDianteiro_num" aria-label="Ajuste numérico de retornoDianteiro" min="1.0" max="20.0" step="0.1" value="10.6"
+                                            oninput="syncVar('retornoDianteiro', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="retornoTraseiro" class="font-semibold text-neutral-200 cursor-pointer">Retorno Traseiro (Rebound)</label>
+                                        <span id="txt-retornoTraseiro" class="font-mono font-bold text-white">8.6</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="retornoTraseiro" min="1.0" max="20.0" step="0.1" value="8.6"
+                                            oninput="syncVar('retornoTraseiro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="retornoTraseiro_num" aria-label="Ajuste numérico de retornoTraseiro" min="1.0" max="20.0" step="0.1" value="8.6"
+                                            oninput="syncVar('retornoTraseiro', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="compDianteira" class="font-semibold text-neutral-200 cursor-pointer">Compressão Dianteira (Bump)</label>
+                                        <span id="txt-compDianteira" class="font-mono font-bold text-white">5.8</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="compDianteira" min="1.0" max="20.0" step="0.1" value="5.8"
+                                            oninput="syncVar('compDianteira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="compDianteira_num" aria-label="Ajuste numérico de compDianteira" min="1.0" max="20.0" step="0.1" value="5.8"
+                                            oninput="syncVar('compDianteira', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="compTraseira" class="font-semibold text-neutral-200 cursor-pointer">Compressão Traseira (Bump)</label>
+                                        <span id="txt-compTraseira" class="font-mono font-bold text-white">4.7</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="compTraseira" min="1.0" max="20.0" step="0.1" value="4.7"
+                                            oninput="syncVar('compTraseira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="compTraseira_num" aria-label="Ajuste numérico de compTraseira" min="1.0" max="20.0" step="0.1" value="4.7"
+                                            oninput="syncVar('compTraseira', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CATEGORIA 5: AERODINÂMICA -->
+                        <div id="tuning-aba-aero" class="tuning-aba-conteudo hidden space-y-4">
+                            <div class="flex justify-between items-center border-b border-neutral-800 pb-2">
+                                <h4 class="text-xs font-bold text-neutral-200 uppercase tracking-wider">Carga Aerodinâmica / Downforce (kgf)</h4>
+                                <span id="badge-lim-aero" class="text-[11px] font-mono text-neutral-400">D: 94-179 | T: 112-219 kgf</span>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4">
+                                <div class="bg-[#111111] p-4 rounded-lg border border-neutral-800 space-y-2.5">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="aeroDianteira" class="font-semibold text-neutral-200 cursor-pointer">Splitter / Asa Dianteira (kgf)</label>
+                                        <span id="txt-aeroDianteira" class="font-mono font-bold text-white">152 kgf</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <input type="range" id="aeroDianteira" min="94" max="179" step="1" value="152"
+                                            oninput="syncVar('aeroDianteira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="aeroDianteira_num" aria-label="Ajuste numérico de aeroDianteira" min="94" max="179" step="1" value="152"
+                                            oninput="syncVar('aeroDianteira', this.value); atualizarInterface()"
+                                            class="w-24 bg-neutral-900 border border-neutral-700 rounded p-1.5 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-4 rounded-lg border border-neutral-800 space-y-2.5">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="aeroTraseira" class="font-semibold text-neutral-200 cursor-pointer">Asa / Difusor Traseiro (kgf)</label>
+                                        <span id="txt-aeroTraseira" class="font-mono font-bold text-white">176 kgf</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <input type="range" id="aeroTraseira" min="112" max="219" step="1" value="176"
+                                            oninput="syncVar('aeroTraseira', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="aeroTraseira_num" aria-label="Ajuste numérico de aeroTraseira" min="112" max="219" step="1" value="176"
+                                            oninput="syncVar('aeroTraseira', this.value); atualizarInterface()"
+                                            class="w-24 bg-neutral-900 border border-neutral-700 rounded p-1.5 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CATEGORIA 6: FREIOS -->
+                        <div id="tuning-aba-freios" class="tuning-aba-conteudo hidden space-y-4">
+                            <div class="flex justify-between items-center border-b border-neutral-800 pb-2">
+                                <h4 class="text-xs font-bold text-neutral-200 uppercase tracking-wider">Sistema de Frenagem (Balanço e Pressão)</h4>
+                                <span id="badge-lim-freio" class="text-[11px] font-mono text-neutral-400">Pressão: 50% a 200%</span>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4">
+                                <div class="bg-[#111111] p-4 rounded-lg border border-neutral-800 space-y-2.5">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="freioBalanco" class="font-semibold text-neutral-200 cursor-pointer">Balanço de Frenagem (% Dianteiro)</label>
+                                        <span id="txt-freioBalanco" class="font-mono font-bold text-white">54%</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <input type="range" id="freioBalanco" min="0" max="100" step="1" value="54"
+                                            oninput="syncVar('freioBalanco', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="freioBalanco_num" aria-label="Ajuste numérico de freioBalanco" min="0" max="100" step="1" value="54"
+                                            oninput="syncVar('freioBalanco', this.value); atualizarInterface()"
+                                            class="w-24 bg-neutral-900 border border-neutral-700 rounded p-1.5 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                                <div class="bg-[#111111] p-4 rounded-lg border border-neutral-800 space-y-2.5">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="freioPressao" class="font-semibold text-neutral-200 cursor-pointer">Pressão da Linha Hidráulica (%)</label>
+                                        <span id="txt-freioPressao" class="font-mono font-bold text-white">105%</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <input type="range" id="freioPressao" min="50" max="200" step="1" value="105"
+                                            oninput="syncVar('freioPressao', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="freioPressao_num" aria-label="Ajuste numérico de freioPressao" min="50" max="200" step="1" value="105"
+                                            oninput="syncVar('freioPressao', this.value); atualizarInterface()"
+                                            class="w-24 bg-neutral-900 border border-neutral-700 rounded p-1.5 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CATEGORIA 7: DIFERENCIAL -->
+                        <div id="tuning-aba-diferencial" class="tuning-aba-conteudo hidden space-y-4">
+                            <div class="flex justify-between items-center border-b border-neutral-800 pb-2">
+                                <h4 class="text-xs font-bold text-neutral-200 uppercase tracking-wider">Bloqueio de Diferenciais &amp; Repartição de Torque</h4>
+                                <span class="text-[11px] font-mono text-neutral-400">Faixa: 0% a 100%</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div id="bloco-diff-diant" class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-3">
+                                    <h5 class="text-xs font-bold text-white uppercase border-b border-neutral-800 pb-1">Eixo Dianteiro</h5>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <label for="diffDiantAcel" class="text-neutral-300 cursor-pointer">Aceleração</label>
+                                            <span id="txt-diffDiantAcel" class="font-mono font-bold text-white">28%</span>
+                                        </div>
+                                        <div class="flex items-center gap-2.5">
+                                            <input type="range" id="diffDiantAcel" min="0" max="100" step="1" value="28"
+                                                oninput="syncVar('diffDiantAcel', this.value); atualizarInterface()" class="w-full" />
+                                            <input type="number" id="diffDiantAcel_num" aria-label="Ajuste numérico de diffDiantAcel" min="0" max="100" step="1" value="28"
+                                                oninput="syncVar('diffDiantAcel', this.value); atualizarInterface()"
+                                                class="w-16 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <label for="diffDiantDesac" class="text-neutral-300 cursor-pointer">Desaceleração</label>
+                                            <span id="txt-diffDiantDesac" class="font-mono font-bold text-white">8%</span>
+                                        </div>
+                                        <div class="flex items-center gap-2.5">
+                                            <input type="range" id="diffDiantDesac" min="0" max="100" step="1" value="8"
+                                                oninput="syncVar('diffDiantDesac', this.value); atualizarInterface()" class="w-full" />
+                                            <input type="number" id="diffDiantDesac_num" aria-label="Ajuste numérico de diffDiantDesac" min="0" max="100" step="1" value="8"
+                                                oninput="syncVar('diffDiantDesac', this.value); atualizarInterface()"
+                                                class="w-16 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="bloco-diff-tras" class="bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-3">
+                                    <h5 class="text-xs font-bold text-white uppercase border-b border-neutral-800 pb-1">Eixo Traseiro</h5>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <label for="diffTrasAcel" class="text-neutral-300 cursor-pointer">Aceleração</label>
+                                            <span id="txt-diffTrasAcel" class="font-mono font-bold text-white">68%</span>
+                                        </div>
+                                        <div class="flex items-center gap-2.5">
+                                            <input type="range" id="diffTrasAcel" min="0" max="100" step="1" value="68"
+                                                oninput="syncVar('diffTrasAcel', this.value); atualizarInterface()" class="w-full" />
+                                            <input type="number" id="diffTrasAcel_num" aria-label="Ajuste numérico de diffTrasAcel" min="0" max="100" step="1" value="68"
+                                                oninput="syncVar('diffTrasAcel', this.value); atualizarInterface()"
+                                                class="w-16 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <label for="diffTrasDesac" class="text-neutral-300 cursor-pointer">Desaceleração</label>
+                                            <span id="txt-diffTrasDesac" class="font-mono font-bold text-white">22%</span>
+                                        </div>
+                                        <div class="flex items-center gap-2.5">
+                                            <input type="range" id="diffTrasDesac" min="0" max="100" step="1" value="22"
+                                                oninput="syncVar('diffTrasDesac', this.value); atualizarInterface()" class="w-full" />
+                                            <input type="number" id="diffTrasDesac_num" aria-label="Ajuste numérico de diffTrasDesac" min="0" max="100" step="1" value="22"
+                                                oninput="syncVar('diffTrasDesac', this.value); atualizarInterface()"
+                                                class="w-16 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="bloco-diff-centro" class="col-span-full bg-[#111111] p-3.5 rounded-lg border border-neutral-800 space-y-2">
+                                    <div class="flex justify-between text-xs">
+                                        <label for="diffCentro" class="font-semibold text-neutral-200 cursor-pointer">Repartição Central AWD (% Eixo Traseiro)</label>
+                                        <span id="txt-diffCentro" class="font-mono font-bold text-white">32% Diant / 68% Tras</span>
+                                    </div>
+                                    <div class="flex items-center gap-2.5">
+                                        <input type="range" id="diffCentro" min="0" max="100" step="1" value="68"
+                                            oninput="syncVar('diffCentro', this.value); atualizarInterface()" class="w-full" />
+                                        <input type="number" id="diffCentro_num" aria-label="Ajuste numérico de diffCentro" min="0" max="100" step="1" value="68"
+                                            oninput="syncVar('diffCentro', this.value); atualizarInterface()"
+                                            class="w-20 bg-neutral-900 border border-neutral-700 rounded p-1 text-center text-xs font-mono text-white" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rodapé Técnico Informativo do Painel Manual -->
+                        <div class="pt-3 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400">
+                            <span>Os ajustes manuais atualizam os cálculos e gráficos instantaneamente.</span>
+                            <button onclick="navegarPara('garagem')" class="text-white hover:underline font-semibold flex items-center gap-1">
+                                Ir para Garagem para Salvar Setup <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- ===================================================== -->
+                <!-- PAINEL DIREITO: FICHA TÉCNICA BASE & LIMITES MÍN/MÁX -->
+                <!-- ===================================================== -->
+                <div id="painel-config-ficha-limites" class="xl:col-span-6 glass-panel rounded-xl p-5 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i data-lucide="Sliders" class="w-4 h-4 text-neutral-300"></i> Limites Mínimos e Máximos por Peça
+                            </h3>
+                            <p class="text-[11px] text-neutral-400">Faixas operacionais permitidas por subsistema, usadas pelo motor de cálculo e pelo agente.</p>
+                        </div>
+                        <button onclick="salvarCarroNoSqlite()" id="btn-salvar-ficha-limites"
+                            class="bg-white hover:bg-neutral-200 text-black font-bold text-xs px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Aplicar &amp; Persistir Limites
+                        </button>
+                    </div>
+
+                    <input type="hidden" id="formCarro_id" value="" />
+
+                    <!-- Alerta de Validação de Limites (Oculto quando válido) -->
+                    <div id="limites-alerta-validacao" class="hidden p-3 rounded-lg border border-red-500/50 bg-red-950/30 text-red-300 text-xs font-mono"></div>
+
+                    <!-- SEÇÃO A: FICHA TÉCNICA BASE DO VEÍCULO (TRANSFERIDA PARA CÁ) -->
+                    <div id="secao-ficha-tecnica-base" class="bg-[#111111] border border-neutral-800 rounded-lg p-4 space-y-3.5">
+                        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-neutral-400"></i> A. Ficha Técnica Base e Finalidade
+                            </h4>
+                            <span id="txt-pesoDianteira" class="text-[10px] font-mono text-neutral-400">Distribuição: 55% Diant / 45% Tras</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+                            <div class="sm:col-span-7">
+                                <label for="formCarro_nome" class="text-neutral-400 block mb-1 font-medium">Identificação / Modelo do Veículo</label>
+                                <input type="text" id="formCarro_nome" oninput="aoEditarFichaOuLimites()"
+                                    placeholder="Ex: Audi RS 3 Sedan 2020 (955 kW / 1069 Nm)"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-xs text-white font-semibold outline-none focus:border-white" />
+                            </div>
+                            <div class="sm:col-span-5">
+                                <label for="estiloPilotagem" class="text-neutral-400 block mb-1 font-medium">Modalidade / Objetivo</label>
+                                <select id="estiloPilotagem" onchange="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-xs text-white font-semibold outline-none focus:border-white">
+                                    <option value="Circuito e Rua" selected>Circuito e Corrida de Rua</option>
+                                    <option value="Corrida de Rua">Corrida de Rua (Street)</option>
+                                    <option value="Circuito">Grip / Circuito Fechado</option>
+                                    <option value="Drift">Drift</option>
+                                    <option value="Arrancada">Arrancada / Drag</option>
+                                    <option value="Rally">Rally / Terra</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label for="usoUrbano" class="text-neutral-400 block mb-1 font-medium">Condição de Asfalto / Pavimento</label>
+                                <select id="usoUrbano" onchange="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-xs text-white outline-none focus:border-white">
+                                    <option value="1" selected>Urbano / Ondulações de Rua</option>
+                                    <option value="0">Autódromo Liso / Pista Fechada</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="tipoPneu" class="text-neutral-400 block mb-1 font-medium">Composto de Pneu</label>
+                                <select id="tipoPneu" onchange="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-xs text-white outline-none focus:border-white">
+                                    <option value="Slick">Slick (Competição)</option>
+                                    <option value="Semi-Slick" selected>Semi-Slick (Performance)</option>
+                                    <option value="Esportivo">Esportivo</option>
+                                    <option value="Rua">Rua</option>
+                                    <option value="Arrancada">Arrancada / Drag</option>
+                                    <option value="Rally">Rally</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="potencia" class="text-neutral-400 font-medium">Potência</label>
+                                    <span id="txt-equivPotencia" class="text-[10px] font-mono text-neutral-400">≈ 1298 cv</span>
+                                </div>
+                                <div class="flex gap-1">
+                                    <input type="number" id="potencia" value="955.0" min="10" step="1" oninput="aoEditarFichaOuLimites()"
+                                        class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                                    <select id="unidadePotencia" aria-label="Unidade de medida de potência" onchange="aoEditarFichaOuLimites()"
+                                        class="bg-neutral-900 border border-neutral-700 rounded px-1.5 text-xs font-bold text-neutral-300 outline-none">
+                                        <option value="kW" selected>kW</option>
+                                        <option value="cv">cv</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label for="torque" class="text-neutral-400 font-medium">Torque</label>
+                                    <span id="txt-equivTorque" class="text-[10px] font-mono text-neutral-400">≈ 109.0 kgfm</span>
+                                </div>
+                                <div class="flex gap-1">
+                                    <input type="number" id="torque" value="1069.0" min="10" step="1" oninput="aoEditarFichaOuLimites()"
+                                        class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                                    <select id="unidadeTorque" aria-label="Unidade de medida de torque" onchange="aoEditarFichaOuLimites()"
+                                        class="bg-neutral-900 border border-neutral-700 rounded px-1.5 text-xs font-bold text-neutral-300 outline-none">
+                                        <option value="Nm" selected>Nm</option>
+                                        <option value="kgfm">kgfm</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="peso" class="text-neutral-400 block mb-1 font-medium">Peso Total (kg)</label>
+                                <input type="number" id="peso" value="1449.0" min="300" step="1" oninput="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                            </div>
+
+                            <div>
+                                <label for="pesoDianteira" class="text-neutral-400 block mb-1 font-medium">Peso Diant. (%)</label>
+                                <input type="number" id="pesoDianteira" value="55.0" min="20" max="80" step="0.5" oninput="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                            </div>
+
+                            <div>
+                                <label for="cilindrada" class="text-neutral-400 block mb-1 font-medium">Cilindrada (L)</label>
+                                <input type="number" id="cilindrada" value="5.40" min="0.5" step="0.05" oninput="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                            </div>
+
+                            <div>
+                                <label for="transmissao" class="text-neutral-400 block mb-1 font-medium">Tração</label>
+                                <select id="transmissao" onchange="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white outline-none">
+                                    <option value="AWD" selected>AWD (Integral)</option>
+                                    <option value="RWD">RWD (Traseira)</option>
+                                    <option value="FWD">FWD (Dianteira)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="posicaoMotor" class="text-neutral-400 block mb-1 font-medium">Posição Motor</label>
+                                <select id="posicaoMotor" onchange="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white outline-none">
+                                    <option value="Dianteiro" selected>Dianteiro</option>
+                                    <option value="Central">Central</option>
+                                    <option value="Traseiro">Traseiro</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="velocidadeMaxima" class="text-neutral-400 block mb-1 font-medium">Vel. Máx (km/h)</label>
+                                <input type="number" id="velocidadeMaxima" value="394.0" min="80" max="600" step="1" oninput="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                            </div>
+
+                            <div>
+                                <label for="acel0a97" class="text-neutral-400 block mb-1 font-medium">0-97 km/h (s)</label>
+                                <input type="number" id="acel0a97" value="1.750" min="0.5" max="20" step="0.01" oninput="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                            </div>
+
+                            <div>
+                                <label for="acel0a161" class="text-neutral-400 block mb-1 font-medium">0-161 km/h (s)</label>
+                                <input type="number" id="acel0a161" value="3.567" min="1.0" max="40" step="0.01" oninput="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                            </div>
+
+                            <div class="col-span-2">
+                                <label for="gLateral" class="text-neutral-400 block mb-1 font-medium">Grip Lateral de Referência (G)</label>
+                                <input type="number" id="gLateral" value="1.32" min="0.4" max="3.5" step="0.01" oninput="aoEditarFichaOuLimites()"
+                                    class="w-full bg-neutral-900 border border-neutral-700 rounded p-1.5 text-xs text-white font-mono outline-none" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEÇÃO B: CONFIGURAÇÃO DE LIMITES MÍNIMOS E MÁXIMOS POR CATEGORIA -->
+                    <div class="bg-[#111111] border border-neutral-800 rounded-lg p-4 space-y-4">
+                        <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-neutral-400"></i> B. Limites Mínimos e Máximos das Peças
+                            </h4>
+                            <span class="text-[10px] font-mono text-neutral-400">Mínimo &le; Máximo obrigatório</span>
+                        </div>
+
+                        <!-- Grupo 1: Pneus e Alinhamento -->
+                        <div class="space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">1. Pneus &amp; Geometria de Alinhamento</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Pressão Pneus</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: Bar</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_pneuMin" aria-label="Limite mínimo de pressão dos pneus em bar" step="0.1" value="1.0" oninput="aoEditarFichaOuLimites()" title="Mínimo (Bar)" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_pneuMax" aria-label="Limite máximo de pressão dos pneus em bar" step="0.1" value="3.5" oninput="aoEditarFichaOuLimites()" title="Máximo (Bar)" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Cambagem</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: Graus (°)</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_camberMin" aria-label="Limite mínimo de cambagem em graus" step="0.1" value="-5.0" oninput="aoEditarFichaOuLimites()" title="Mínimo (°)" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_camberMax" aria-label="Limite máximo de cambagem em graus" step="0.1" value="5.0" oninput="aoEditarFichaOuLimites()" title="Máximo (°)" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Convergência (Toe)</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: Graus (°)</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_toeMin" aria-label="Limite mínimo de convergência em graus" step="0.1" value="-5.0" oninput="aoEditarFichaOuLimites()" title="Mínimo (°)" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_toeMax" aria-label="Limite máximo de convergência em graus" step="0.1" value="5.0" oninput="aoEditarFichaOuLimites()" title="Máximo (°)" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Caster Dianteiro</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: Graus (°)</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_casterMin" aria-label="Limite mínimo de caster em graus" step="0.1" value="1.0" oninput="aoEditarFichaOuLimites()" title="Mínimo (°)" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_casterMax" aria-label="Limite máximo de caster em graus" step="0.1" value="7.0" oninput="aoEditarFichaOuLimites()" title="Máximo (°)" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grupo 2: Suspensão, Barras e Altura -->
+                        <div class="space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">2. Suspensão, Barras Estabilizadoras &amp; Altura</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Mola Dianteira</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: N/mm</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_molaDiantMin" aria-label="Limite mínimo de rigidez das molas dianteiras em N por milímetro" step="0.1" value="59.1" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_molaDiantMax" aria-label="Limite máximo de rigidez das molas dianteiras em N por milímetro" step="0.1" value="295.5" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Mola Traseira</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: N/mm</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_molaTrasMin" aria-label="Limite mínimo de rigidez das molas traseiras em N por milímetro" step="0.1" value="59.1" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_molaTrasMax" aria-label="Limite máximo de rigidez das molas traseiras em N por milímetro" step="0.1" value="295.5" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Altura Dianteira</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: cm</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_alturaDiantMin" aria-label="Limite mínimo de altura do chassi dianteiro em centímetros" step="0.1" value="12.1" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_alturaDiantMax" aria-label="Limite máximo de altura do chassi dianteiro em centímetros" step="0.1" value="14.8" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Altura Traseira</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: cm</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_alturaTrasMin" aria-label="Limite mínimo de altura do chassi traseiro em centímetros" step="0.1" value="10.8" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_alturaTrasMax" aria-label="Limite máximo de altura do chassi traseiro em centímetros" step="0.1" value="13.5" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2 sm:col-span-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Barras Estabilizadoras (ARB Diant/Tras)</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Escala de Rigidez</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-44">
+                                        <input type="number" id="lim_arbMin" aria-label="Limite mínimo da barra estabilizadora" step="0.5" value="1.0" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_arbMax" aria-label="Limite máximo da barra estabilizadora" step="0.5" value="65.0" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grupo 3: Amortecimento, Aerodinâmica e Freios -->
+                        <div class="space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">3. Amortecimento, Aerodinâmica &amp; Freios</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Amort. Retorno</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Escala Hidráulica</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_retornoMin" aria-label="Limite mínimo de rigidez de amortecimento de retorno" step="0.5" value="1.0" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_retornoMax" aria-label="Limite máximo de rigidez de amortecimento de retorno" step="0.5" value="20.0" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Amort. Compressão</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Escala Hidráulica</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_compMin" aria-label="Limite mínimo de rigidez de amortecimento de compressão" step="0.5" value="1.0" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_compMax" aria-label="Limite máximo de rigidez de amortecimento de compressão" step="0.5" value="20.0" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Aero Dianteira</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: kgf</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_aeroDiantMin" aria-label="Limite mínimo de carga aerodinâmica dianteira em kgf" step="1" value="94" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_aeroDiantMax" aria-label="Limite máximo de carga aerodinâmica dianteira em kgf" step="1" value="179" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Aero Traseira</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: kgf</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-36">
+                                        <input type="number" id="lim_aeroTrasMin" aria-label="Limite mínimo de carga aerodinâmica traseira em kgf" step="1" value="112" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_aeroTrasMax" aria-label="Limite máximo de carga aerodinâmica traseira em kgf" step="1" value="219" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                                <div class="bg-neutral-950 p-2.5 rounded border border-neutral-800 flex justify-between items-center gap-2 sm:col-span-2">
+                                    <div>
+                                        <span class="font-semibold text-neutral-200 block">Pressão de Freio</span>
+                                        <span class="text-[10px] font-mono text-neutral-500">Unidade: %</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 w-44">
+                                        <input type="number" id="lim_freioPressaoMin" aria-label="Limite mínimo de pressão do circuito de freios em porcentagem" step="1" value="50" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                        <input type="number" id="lim_freioPressaoMax" aria-label="Limite máximo de pressão do circuito de freios em porcentagem" step="1" value="200" oninput="aoEditarFichaOuLimites()" class="w-1/2 bg-neutral-900 border border-neutral-700 p-1 rounded text-center font-mono text-white">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 3: AUDITORIA DE PISTA & SAÚDE DO CARRO -->
+        <!-- ========================================================= -->
+        <section id="visao-auditoria" class="visao-conteudo hidden space-y-6">
+
+            <header class="border-b border-neutral-800 pb-3">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2 uppercase tracking-tight">
+                    <i data-lucide="activity" class="w-5 h-5 text-neutral-300"></i> Auditoria de Pista &amp; Saúde Dinâmica
+                </h2>
+                <p class="text-xs text-neutral-400">
+                    Diagnóstico de estabilidade, transferência dinâmica de carga e conformidade com os limites configurados.
+                </p>
+            </header>
+
+            <!-- Grid de Módulos de Saúde -->
+            <div>
+                <h3 class="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-3">Eficiência por Subsistema de Telemetria</h3>
+                <div id="auditoria-modulos-barras" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Gráficos Dinâmicos de Auditoria (Curva de Rolagem #chartRolagem + Envelope de Limites) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="glass-panel rounded-xl p-4 space-y-2">
+                    <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+                        <div>
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider">Curva de Eficiência Dinâmica de Rolagem do Chassi</h4>
+                            <p class="text-[10px] text-neutral-400 font-mono">Relação entre distribuição de rigidez (Molas + ARB) e distribuição de massa</p>
+                        </div>
+                        <span id="badge-audit-roll-delta" class="text-[11px] font-mono text-neutral-300 bg-neutral-900 border border-neutral-700 px-2 py-0.5 rounded">Delta: 0.0%</span>
+                    </div>
+                    <div class="h-56 w-full relative">
+                        <canvas id="chartRolagem" role="img" aria-label="Gráfico de Eficiência Dinâmica do Chassi versus Rigidez Relativa de Rolagem"><p class="sr-only">Curva matemática demonstrando a pontuação de conformidade dinâmica do chassi de acordo com a variação entre rigidez de mola/ARB e distribuição de peso.</p></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl p-4 space-y-2">
+                    <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+                        <div>
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider">Envelope de Utilização dos Limites Configurados (%)</h4>
+                            <p class="text-[10px] text-neutral-400 font-mono">Posição relativa de cada parâmetro entre o Mínimo (0%) e o Máximo (100%)</p>
+                        </div>
+                        <span class="text-[11px] font-mono text-neutral-400">Limites Ativos</span>
+                    </div>
+                    <div class="h-56 w-full relative">
+                        <canvas id="chartEnvelopeLimites" role="img" aria-label="Gráfico de Envelope de Utilização dos Limites Configurados por Subsistema"><p class="sr-only">Gráfico de barras horizontais indicando a porcentagem de utilização de cada parâmetro mecânico dentro da faixa permitida de mínimo e máximo.</p></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Análise de Transferência de Massa & Estabilidade Dinâmica -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="glass-panel p-5 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-neutral-200 uppercase">Mergulho de Frente (Brake Dive)</span>
+                        <span id="audit-mergulho-pct" class="text-xs font-mono font-bold text-amber-400">35%</span>
+                    </div>
+                    <div class="w-full bg-neutral-800 rounded-sm h-2">
+                        <div id="audit-mergulho-bar" class="bg-amber-500 h-2 rounded-sm transition-all" style="width: 35%"></div>
+                    </div>
+                    <p class="text-[11px] text-neutral-400">Controlado pela rigidez da mola dianteira e balanço de freio na desaceleração.</p>
+                </div>
+
+                <div class="glass-panel p-5 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-neutral-200 uppercase">Agachamento Traseiro (Squat)</span>
+                        <span id="audit-agachamento-pct" class="text-xs font-mono font-bold text-emerald-400">28%</span>
+                    </div>
+                    <div class="w-full bg-neutral-800 rounded-sm h-2">
+                        <div id="audit-agachamento-bar" class="bg-emerald-500 h-2 rounded-sm transition-all" style="width: 28%"></div>
+                    </div>
+                    <p class="text-[11px] text-neutral-400">Controlado pelas molas traseiras e compressão sob carga de torque longitudinal.</p>
+                </div>
+
+                <div class="glass-panel p-5 rounded-xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-neutral-200 uppercase">Risco de Travar Rodas</span>
+                        <span id="audit-trava-rodas" class="text-xs font-mono font-bold text-emerald-400">Baixo (Ótimo)</span>
+                    </div>
+                    <div class="w-full bg-neutral-800 rounded-sm h-2">
+                        <div id="audit-trava-bar" class="bg-emerald-500 h-2 rounded-sm w-full transition-all"></div>
+                    </div>
+                    <p class="text-[11px] text-neutral-400">Calculado a partir do viés de frenagem vs transferência dinâmica de carga frontal.</p>
+                </div>
+            </div>
+
+            <!-- Diagnósticos Detalhados com Ações Recomendadas -->
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold text-neutral-300 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-neutral-400"></i> Relatório de Diagnósticos e Recomendações Técnicas
+                </h3>
+                <div id="auditoria-diagnosticos-lista" class="space-y-3"></div>
+            </div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 4: GARAGEM & SETUPS SALVOS (EXCLUSIVO SALVAR SETUP) -->
+        <!-- ========================================================= -->
+        <section id="visao-garagem" class="visao-conteudo hidden space-y-6">
+
+            <header class="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-white flex items-center gap-2 uppercase tracking-tight">
+                        <i data-lucide="warehouse" class="w-5 h-5 text-neutral-300"></i> Garagem de Veículos &amp; Registro de Setups
+                    </h2>
+                    <p class="text-xs text-neutral-400">
+                        Gerencie os veículos cadastrados e salve, carregue ou exporte os setups configurados para o veículo ativo.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="btn-salvar-setup-garagem" onclick="salvarSetupNoServidor()"
+                        class="bg-white hover:bg-neutral-200 text-black font-bold text-xs px-4 py-2.5 rounded-lg border border-neutral-300 flex items-center gap-2 transition-colors">
+                        <i data-lucide="save" class="w-4 h-4"></i> Salvar Setup
+                    </button>
+                    <button onclick="abrirModalCarro('novo')"
+                        class="bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs px-4 py-2.5 rounded-lg border border-neutral-700 flex items-center gap-2 transition-colors">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Cadastrar Novo Carro
+                    </button>
+                </div>
+            </header>
+
+            <!-- Painel de Gerenciamento de Setups Salvos no SQLite (Concentrado na Garagem) -->
+            <div class="glass-panel p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-neutral-900 border border-neutral-700 rounded-lg text-neutral-200">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-white uppercase block">Biblioteca de Setups Salvos (SQLite)</span>
+                        <span id="garagem-resumo-setup-atual" class="text-[11px] font-mono text-neutral-400">Setup atual pronto para gravação ou carregamento</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 flex-grow max-w-2xl">
+                    <input type="text" id="buscaSetup" aria-label="Filtrar setups por nome" placeholder="Filtrar setup por nome..." oninput="filtrarSetups()"
+                        class="bg-neutral-900 border border-neutral-700 rounded-lg p-2 text-xs text-white outline-none focus:border-white w-40 sm:w-48">
+                    <select id="listaSetups" aria-label="Biblioteca de setups salvos no banco SQLite" class="bg-neutral-900 border border-neutral-700 rounded-lg p-2 text-xs text-white outline-none focus:border-white flex-grow">
+                        <option value="">Selecione um setup salvo...</option>
+                    </select>
+                    <button onclick="aplicarSetupSelecionado()" class="bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 px-3.5 py-2 rounded-lg text-xs font-bold text-white transition-colors">
+                        Carregar Setup
+                    </button>
+                    <button onclick="exportarSetupSelecionado()" title="Exportar JSON" aria-label="Exportar setup selecionado em JSON" class="p-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded-lg text-neutral-300">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="deletarSetupSelecionado()" title="Excluir Setup" aria-label="Excluir setup selecionado do SQLite" class="p-2 bg-red-950/40 hover:bg-red-900/50 rounded-lg text-red-400 border border-red-800/50">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid de Cards de Carros -->
+            <div id="garagem-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 5: CONFIGURAÇÃO DO AGENTE GEMINI IA -->
+        <!-- ========================================================= -->
+        <section id="visao-agente" class="visao-conteudo hidden space-y-6">
+
+            <header class="border-b border-neutral-800 pb-3">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2 uppercase tracking-tight">
+                    <i data-lucide="bot" class="w-5 h-5 text-neutral-300"></i> Parâmetros do Agente de Engenharia IA
+                </h2>
+                <p class="text-xs text-neutral-400">
+                    Defina o perfil analítico, temperatura de inferência e critérios prioritários do cálculo automatizado.
+                </p>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 glass-panel p-6 rounded-xl space-y-5">
+
+                    <div>
+                        <label for="agentStyleSelect" class="text-xs font-bold text-white uppercase block mb-1.5">
+                            Perfil Técnico de Engenharia
+                        </label>
+                        <select id="agentStyleSelect"
+                            class="w-full bg-neutral-900 border border-neutral-700 rounded-lg p-3 text-xs text-white font-semibold outline-none focus:border-white">
+                            <option value="tecnico">Engenheiro Chefe de Pista F1/WEC (Rigor matemático, centro de rolagem e justificativas físicas)</option>
+                            <option value="agressivo">Preparador de Performance &amp; Arrancada (Aceleração máxima, rotação rápida de eixo e resposta direta)</option>
+                            <option value="balanceado">Engenheiro de Dinâmica Veicular (Equilíbrio entre aderência mecânica e velocidade final)</option>
+                            <option value="drift">Especialista em Dinâmica Lateral / Drift (Controle de sobreesterço e transição progressiva)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="agentTempInput" class="text-xs font-bold text-white uppercase">Temperatura / Variação Analítica</label>
+                            <span id="txt-agent-temp" class="text-xs font-mono font-bold text-white">0.40</span>
+                        </div>
+                        <input type="range" id="agentTempInput" min="0.0" max="1.0" step="0.05" value="0.40"
+                            oninput="setText('txt-agent-temp', parseFloat(this.value).toFixed(2))"
+                            class="w-full cursor-pointer" />
+                        <div class="flex justify-between text-[10px] text-neutral-400 mt-1 font-mono">
+                            <span>0.0 (Determinístico / Conservador)</span>
+                            <span>0.5 (Equilibrado)</span>
+                            <span>1.0 (Exploratório)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="agentPrioritySelect" class="text-xs font-bold text-white uppercase block mb-1.5">Critério Prioritário de Otimização</label>
+                        <select id="agentPrioritySelect"
+                            class="w-full bg-neutral-900 border border-neutral-700 rounded-lg p-3 text-xs text-white font-semibold outline-none focus:border-white">
+                            <option value="equilibrio">Equilíbrio Geral (Aderência Mecânica + Velocidade em Reta)</option>
+                            <option value="velocidade">Velocidade Final (Redução de arrasto aerodinâmico em alta velocidade)</option>
+                            <option value="curva">Contorno de Curva (Mitigação de subesterço e máxima força G lateral)</option>
+                            <option value="estabilidade_urbana">Conformidade Urbana (Absorção de irregularidades e proteção de assoalho)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="agentCustomPromptArea" class="text-xs font-bold text-white uppercase block mb-1.5">
+                            Diretrizes Técnicas Adicionais (System Prompt)
+                        </label>
+                        <textarea id="agentCustomPromptArea" rows="4"
+                            placeholder="Ex: Priorize neutralidade nas saídas de curva e mantenha curso de suspensão suficiente para ondulações severas em alta velocidade."
+                            class="w-full bg-neutral-900 border border-neutral-700 rounded-lg p-3 text-xs text-white outline-none focus:border-white leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button onclick="salvarConfiguracoesDoAgente()" id="btn-salvar-config-agente"
+                            class="px-5 py-2.5 rounded-lg bg-white hover:bg-neutral-200 text-black font-bold text-xs flex items-center gap-2 transition-colors">
+                            <i data-lucide="check" class="w-4 h-4"></i> Salvar Parâmetros do Agente
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Painel de Conexão com Gemini API -->
+                <div class="glass-panel p-6 rounded-xl space-y-4 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 bg-neutral-900 border border-neutral-700 text-white rounded-lg">
+                                <i data-lucide="key" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Credenciais &amp; Modelo</h3>
+                                <p class="text-[11px] text-neutral-400">Integração com Google GenAI SDK</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="agentModelSelect" class="text-[11px] text-neutral-400 block mb-1">Modelo de Processamento</label>
+                            <select id="agentModelSelect" class="w-full bg-neutral-900 border border-neutral-700 rounded-lg p-2 text-xs text-white">
+                                <option value="gemini-helium" selected>Gemini Helium (Recomendado)</option>
+                                <option value="gemini-4-carbon">Gemini 4 Carbon (Raciocínio máximo)</option>
+                                <option value="gemini-4-neon">Gemini 4 Neon (Frontier)</option>
+                                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+                                <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+                                <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+                                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Mais rápido)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="apiKeyAgenteAba" class="text-[11px] text-neutral-400 block mb-1">GEMINI_API_KEY (Opcional se definida no ambiente)</label>
+                            <input type="password" id="apiKeyAgenteAba" placeholder="Insira a chave de API..."
+                                class="w-full bg-neutral-900 border border-neutral-700 rounded-lg p-2 text-xs text-white font-mono outline-none focus:border-white" />
+                            <span id="status-key-agente-aba" class="text-[10px] font-mono text-neutral-500 block mt-1">Verificando...</span>
+                        </div>
+
+                        <div class="p-3 bg-[#111111] rounded-lg border border-neutral-800 text-[11px] text-neutral-300 space-y-1">
+                            <span class="font-bold text-white block uppercase text-[10px]">Motor Físico de Contingência:</span>
+                            <p class="leading-relaxed text-neutral-400">Na ausência de chave externa, o sistema executa o modelo matemático determinístico local respeitando integralmente os limites configurados na aba Tuning &amp; Limites.</p>
+                        </div>
+                    </div>
+
+                    <button onclick="executarCalculo('combinado', 'btn-calculo-combinado')"
+                        class="w-full py-2.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
+                        <i data-lucide="cpu" class="w-4 h-4"></i> Executar Cálculo de Otimização
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+
+    </main>
+
+    <!-- MODAL DE CADASTRO DE NOVO VEÍCULO NA GARAGEM -->
+    <div id="modal-carro-sqlite" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-carro" class="fixed inset-0 bg-black/80 z-[100] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#141414] border border-neutral-700 rounded-xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-neutral-900 text-white rounded-lg border border-neutral-700">
+                        <i data-lucide="car" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 id="titulo-modal-carro" class="text-sm font-bold text-white uppercase">Cadastrar Novo Veículo na Garagem</h3>
+                        <p class="text-[11px] text-neutral-400">Informe a identificação inicial; a ficha completa e os limites ficam disponíveis na aba Tuning &amp; Limites.</p>
+                    </div>
+                </div>
+                <button onclick="fecharModalCarro()" aria-label="Fechar janela de cadastro de veículo" class="text-neutral-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label for="novoCarro_nome" class="text-neutral-400 block mb-1 font-medium">Nome / Modelo do Veículo *</label>
+                    <input type="text" id="novoCarro_nome" placeholder="Ex: Porsche 911 GT3 RS 2023"
+                        class="w-full bg-neutral-900 border border-neutral-700 rounded p-2.5 text-white outline-none focus:border-white" />
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="novoCarro_potencia" class="text-neutral-400 block mb-1 font-medium">Potência (kW)</label>
+                        <input type="number" id="novoCarro_potencia" value="550" step="1"
+                            class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono outline-none" />
+                    </div>
+                    <div>
+                        <label for="novoCarro_torque" class="text-neutral-400 block mb-1 font-medium">Torque (Nm)</label>
+                        <input type="number" id="novoCarro_torque" value="650" step="1"
+                            class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono outline-none" />
+                    </div>
+                    <div>
+                        <label for="novoCarro_peso" class="text-neutral-400 block mb-1 font-medium">Peso (kg)</label>
+                        <input type="number" id="novoCarro_peso" value="1420" step="1"
+                            class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono outline-none" />
+                    </div>
+                    <div>
+                        <label for="novoCarro_pesoDianteira" class="text-neutral-400 block mb-1 font-medium">Peso Diant. (%)</label>
+                        <input type="number" id="novoCarro_pesoDianteira" value="50" step="0.5"
+                            class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono outline-none" />
+                    </div>
+                    <div>
+                        <label for="novoCarro_transmissao" class="text-neutral-400 block mb-1 font-medium">Tração</label>
+                        <select id="novoCarro_transmissao" class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white">
+                            <option value="AWD">AWD</option>
+                            <option value="RWD">RWD</option>
+                            <option value="FWD">FWD</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="novoCarro_velocidadeMaxima" class="text-neutral-400 block mb-1 font-medium">Vel. Máx (km/h)</label>
+                        <input type="number" id="novoCarro_velocidadeMaxima" value="330" step="1"
+                            class="w-full bg-neutral-900 border border-neutral-700 rounded p-2 text-white font-mono outline-none" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center gap-2 pt-3 border-t border-neutral-800">
+                <button id="btn-deletar-carro" onclick="excluirCarroAtual()" class="hidden px-3 py-2 rounded-lg bg-red-950/50 hover:bg-red-900/60 text-red-300 border border-red-800/50 text-xs font-semibold items-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir Veículo
+                </button>
+                <div class="flex gap-2 ml-auto">
+                    <button onclick="fecharModalCarro()" class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs font-semibold text-neutral-300">
+                        Cancelar
+                    </button>
+                    <button onclick="criarNovoCarroRapido()" class="px-4 py-2 rounded-lg bg-white hover:bg-neutral-200 text-xs font-bold text-black flex items-center gap-1.5">
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Criar e Configurar Limites
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts da Aplicação -->
+    <script src="./js/brand_logos.js"></script>
+    <script src="./js/motor.js"></script>
+    <script src="./js/interface.js"></script>
+    <script src="./js/scripts.js"></script>
+</body>
+
+</html>

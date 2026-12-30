@@ -1,0 +1,57 @@
+services:
+  fh6-db:
+    image: postgres:16-alpine
+    container_name: fh6-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${FH6_PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${FH6_PG_PASSWORD:-postgres}
+      POSTGRES_DB: ${FH6_PG_DB:-fh6}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "127.0.0.1:${FH6_PG_PORT:-5432}:5432"
+    volumes:
+      - fh6_pgdata:/var/lib/postgresql/data
+      - ./unified_db_sql:/unified_db_sql:ro
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -p 5432 -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-fh6} && psql -h 127.0.0.1 -p 5432 -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-fh6} -tAc 'SELECT COUNT(*) FROM core.cars' | grep -q '^705$$'"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 25s
+
+  fh6-web:
+    build:
+      context: ./web_viewer
+      dockerfile: Dockerfile
+    container_name: fh6-web
+    restart: unless-stopped
+    depends_on:
+      fh6-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${FH6_VIEWER_USER:-fh6_viewer}:${FH6_VIEWER_PASSWORD:?defina FH6_VIEWER_PASSWORD}@fh6-db:5432/${FH6_PG_DB:-fh6}
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:${FH6_WEB_PORT:-8080}:8080"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request, json, sys; d = json.loads(urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=4).read().decode()); sys.exit(0 if d.get('status') == 'ok' and d.get('total_cars') == 705 else 1)"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  fh6_pgdata:
+    name: fh6_pgdata

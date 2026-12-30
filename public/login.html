@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar — Horizon Tuning</title>
+    <meta name="robots" content="noindex, follow">
+    <meta name="theme-color" content="#0d0d0d">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="Horizon Tuning — início">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 14l4-4"/>
+                    <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+                    <circle cx="12" cy="14" r="2"/>
+                </svg>
+            </span>
+            <span class="brand-title">Horizon Tuning</span>
+        </a>
+        <a class="topbar-link" href="/bancada">Abrir a bancada</a>
+    </header>
+
+    <main class="auth-wrap">
+        <div class="auth-card">
+            <div class="auth-tabs" role="tablist" aria-label="Acesso à conta">
+                <button class="auth-tab is-active" type="button" data-panel="entrar" role="tab">Entrar</button>
+                <button class="auth-tab" type="button" data-panel="cadastro" role="tab">Criar conta</button>
+            </div>
+
+            <p class="auth-alert" id="alerta" role="status" hidden></p>
+
+            <!-- ENTRAR -->
+            <form class="auth-panel is-active" id="painel-entrar" data-panel="entrar" novalidate>
+                <label class="field">
+                    <span>E-mail ou username</span>
+                    <input type="text" id="entrar-identificador" autocomplete="username" required>
+                </label>
+                <label class="field">
+                    <span>Senha</span>
+                    <input type="password" id="entrar-senha" autocomplete="current-password" required>
+                </label>
+                <button class="btn btn-primary" type="submit">Entrar</button>
+                <button class="link-btn" type="button" id="abrir-reset">Esqueci minha senha</button>
+            </form>
+
+            <!-- CADASTRO -->
+            <form class="auth-panel" id="painel-cadastro" data-panel="cadastro" novalidate>
+                <label class="field">
+                    <span>Nome</span>
+                    <input type="text" id="cad-nome" autocomplete="name" required>
+                </label>
+                <label class="field">
+                    <span>Username público</span>
+                    <input type="text" id="cad-username" autocomplete="username" required>
+                    <small class="field-hint" id="cad-username-hint">3 a 30 caracteres: letras, números, _ ou -</small>
+                </label>
+                <label class="field">
+                    <span>E-mail</span>
+                    <input type="email" id="cad-email" autocomplete="email" required>
+                </label>
+                <label class="field">
+                    <span>Senha</span>
+                    <input type="password" id="cad-senha" autocomplete="new-password" required>
+                    <small class="field-hint">Mínimo de 8 caracteres</small>
+                </label>
+                <button class="btn btn-primary" type="submit">Criar conta</button>
+            </form>
+
+            <!-- VERIFICAÇÃO DE E-MAIL -->
+            <form class="auth-panel" id="painel-verificar" data-panel="verificar" novalidate>
+                <p class="panel-text">Enviamos um código de 6 dígitos para o seu e-mail.</p>
+                <label class="field">
+                    <span>E-mail</span>
+                    <input type="email" id="verif-email" autocomplete="email" required>
+                </label>
+                <label class="field">
+                    <span>Código de verificação</span>
+                    <input type="text" id="verif-codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+                </label>
+                <button class="btn btn-primary" type="submit">Verificar e-mail</button>
+                <button class="link-btn" type="button" id="reenviar-codigo">Reenviar código</button>
+            </form>
+
+            <!-- REDEFINIÇÃO DE SENHA -->
+            <form class="auth-panel" id="painel-reset" data-panel="reset" novalidate>
+                <p class="panel-text">Informe seu e-mail para receber o código de redefinição.</p>
+                <label class="field">
+                    <span>E-mail</span>
+                    <input type="email" id="reset-email" autocomplete="email" required>
+                </label>
+                <button class="btn btn-ghost" type="button" id="reset-pedir">Enviar código</button>
+                <div id="reset-campos" hidden>
+                    <label class="field">
+                        <span>Código recebido</span>
+                        <input type="text" id="reset-codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+                    </label>
+                    <label class="field">
+                        <span>Nova senha</span>
+                        <input type="password" id="reset-senha" autocomplete="new-password">
+                    </label>
+                    <button class="btn btn-primary" type="submit">Redefinir senha</button>
+                </div>
+                <button class="link-btn" type="button" id="voltar-entrar">Voltar para o login</button>
+            </form>
+
+            <div class="captcha-slot" id="captcha-slot"></div>
+            <p class="captcha-note" id="captcha-note" hidden></p>
+        </div>
+    </main>
+
+    <script src="/js/login.js"></script>
+</body>
+</html>
