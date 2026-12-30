@@ -4,6 +4,22 @@ const helmet = require('helmet');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
 function createHelmetMiddleware() {
+    const isDev = process.env.NODE_ENV === 'development';
+    const scriptSrc = [
+        "'self'",
+        "'unsafe-inline'",
+        ...(isDev ? ["'unsafe-eval'"] : []),
+        'https://challenges.cloudflare.com',
+        'https://www.googletagmanager.com',
+        'https://www.google-analytics.com',
+        'https://pagead2.googlesyndication.com',
+        'https://googleads.g.doubleclick.net',
+        'https://tpc.googlesyndication.com',
+        'https://adservice.google.com',
+        'https://ep1.adtrafficquality.google',
+        'https://ep2.adtrafficquality.google'
+    ];
+
     return helmet({
         frameguard: { action: 'sameorigin' },
         referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
@@ -11,38 +27,47 @@ function createHelmetMiddleware() {
         contentSecurityPolicy: {
             directives: {
                 defaultSrc: ["'self'"],
-                scriptSrc: [
-                    "'self'",
-                    "'unsafe-inline'",
-                    "'unsafe-eval'",
-                    'https://challenges.cloudflare.com',
-                    'https://cdn.tailwindcss.com',
-                    'https://unpkg.com',
-                    'https://cdn.jsdelivr.net'
-                ],
-                scriptSrcAttr: ["'unsafe-inline'"],
+                scriptSrc,
                 styleSrc: [
                     "'self'",
-                    "'unsafe-inline'",
-                    'https://fonts.googleapis.com'
+                    "'unsafe-inline'"
                 ],
                 fontSrc: [
                     "'self'",
-                    'data:',
-                    'https://fonts.gstatic.com'
+                    'data:'
                 ],
                 imgSrc: [
                     "'self'",
                     'data:',
-                    'https://cdn.simpleicons.org'
+                    'https://cdn.simpleicons.org',
+                    'https://www.google-analytics.com',
+                    'https://www.googletagmanager.com',
+                    'https://pagead2.googlesyndication.com',
+                    'https://googleads.g.doubleclick.net',
+                    'https://tpc.googlesyndication.com',
+                    'https://ep1.adtrafficquality.google',
+                    'https://ep2.adtrafficquality.google'
                 ],
                 connectSrc: [
                     "'self'",
-                    'https://challenges.cloudflare.com'
+                    'https://challenges.cloudflare.com',
+                    'https://www.google-analytics.com',
+                    'https://region1.google-analytics.com',
+                    'https://www.googletagmanager.com',
+                    'https://pagead2.googlesyndication.com',
+                    'https://googleads.g.doubleclick.net',
+                    'https://adservice.google.com',
+                    'https://ep1.adtrafficquality.google',
+                    'https://ep2.adtrafficquality.google'
                 ],
                 frameSrc: [
                     "'self'",
-                    'https://challenges.cloudflare.com'
+                    'https://challenges.cloudflare.com',
+                    'https://googleads.g.doubleclick.net',
+                    'https://tpc.googlesyndication.com',
+                    'https://pagead2.googlesyndication.com',
+                    'https://ep1.adtrafficquality.google',
+                    'https://ep2.adtrafficquality.google'
                 ],
                 objectSrc: ["'none'"],
                 baseUri: ["'self'"],

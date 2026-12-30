@@ -3,20 +3,23 @@
 require('dotenv').config({ quiet: true });
 
 /**
- * Horizon Tuning — monólito modular Express 5 (processo e porta únicos).
+ * Horizon Tuning — monólito modular Express 5 + Next.js App Router (processo e porta únicos).
  *
  * Ordem crítica de middlewares:
  *  1. Headers defensivos (helmet + Permissions-Policy), compression, pino-http
  *  2. GET /health (no-store)
  *  3. /api/auth/*splat (Better Auth) ANTES de qualquer express.json()
  *  4. /api/v1/* (cada router aplica seu próprio rate limiter, auth/RBAC e express.json({ limit: '1mb' }))
- *  5. Ativos provisórios de public/, SEO e brand-logo até a migração Next.js (Onda 2)
+ *  5. /api/brand-logo* + 404 JSON para /api/*splat desconhecidos
+ *  6. Redirecionamentos 301 de URLs legadas -> novas rotas App Router
+ *  7. Next.js request handler como fallback final (app.use, compatível com Express 5)
  */
 
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const compression = require('compression');
+const next = require('next');
 
 const { logger, createHttpLogger } = require('./src/shared/logger');
 const {
@@ -33,20 +36,14 @@ const garageRouter = require('./src/modules/garage/routes');
 const tunerRouter = require('./src/modules/tuner/routes');
 const agentRouter = require('./src/modules/agent/routes');
 const adminRouter = require('./src/modules/agent/adminRoutes');
-const {
-    gerarBlocoSeo,
-    gerarRobotsTxt,
-    gerarSitemapXml,
-    ROTA_PARA_VISAO
-} = require('./src/seo/paginas');
 const brandLogoController = require('./src/controllers/brandLogoController');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const SHUTDOWN_TIMEOUT_MS = 10000;
+const SKIP_NEXT = process.env.SKIP_NEXT === '1';
 
 const app = express();
-const pastaPublica = path.resolve(__dirname, 'public');
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
@@ -80,78 +77,12 @@ app.use('/api/v1/tuner', tunerRouter);
 app.use('/api/v1/agent', agentRouter);
 app.use('/api/v1/admin', adminRouter);
 
-// 5. Rotas provisórias de frontend/SEO/brand-logo até a Onda 2 (Next.js)
+// 5. Logos vetoriais de montadoras e 404 JSON para rotas /api/* inexistentes
 app.get('/api/brand-logo/raw/:brand', brandLogoController.servirSvgBruto);
 app.get('/api/brand-logo', brandLogoController.buscarLogo);
 app.get('/api/brand-logo/:brand', brandLogoController.buscarLogo);
 
-app.get('/robots.txt', (_req, res) => {
-    res.type('text/plain; charset=utf-8').send(gerarRobotsTxt());
-});
-
-app.get('/sitemap.xml', (_req, res) => {
-    const xml = gerarSitemapXml();
-    if (!xml) {
-        return res.status(404).type('text/plain; charset=utf-8')
-            .send('Sitemap indisponível: PUBLIC_BASE_URL não configurada no ambiente de publicação.');
-    }
-    return res.type('application/xml; charset=utf-8').send(xml);
-});
-
-function renderizarIndexComSeo(visao, res) {
-    const indexHtmlPath = path.join(pastaPublica, 'index.html');
-    fs.readFile(indexHtmlPath, 'utf8', (err, html) => {
-        if (err) {
-            return res.status(500).send('Erro ao carregar página principal.');
-        }
-        const blocoSeo = gerarBlocoSeo(visao);
-        const htmlComSeo = html.replace(
-            /<!-- SEO_TAGS_INICIO -->[\s\S]*?<!-- SEO_TAGS_FIM -->/,
-            `<!-- SEO_TAGS_INICIO -->\n    ${blocoSeo}\n    <!-- SEO_TAGS_FIM -->`
-        );
-        res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-cache');
-        return res.send(htmlComSeo);
-    });
-}
-
-app.get('/', (_req, res) => {
-    res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(pastaPublica, 'landing.html'));
-});
-
-app.get('/landing', (_req, res) => res.redirect(301, '/'));
-app.get(['/setup.html', '/setup'], (_req, res) => res.redirect(301, '/bancada?visao=tuning'));
-
-app.get(['/bancada', '/bancada/'], (req, res) => {
-    const visaoQuery = req.query.visao;
-    const visao = (visaoQuery && ['cockpit', 'tuning', 'auditoria', 'garagem', 'agente'].includes(visaoQuery))
-        ? visaoQuery
-        : 'cockpit';
-    renderizarIndexComSeo(visao, res);
-});
-
-const secoesHtml = ['/audit_dashboard.html', '/garage.html', '/agent_config.html', '/tuning.html'];
-secoesHtml.forEach((rotaHtml) => {
-    app.get(rotaHtml, (_req, res) => {
-        const visao = ROTA_PARA_VISAO[rotaHtml] || 'cockpit';
-        renderizarIndexComSeo(visao, res);
-    });
-});
-
-app.get(['/login', '/login.html'], (_req, res) => {
-    res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(pastaPublica, 'login.html'));
-});
-
-app.use(express.static(pastaPublica, {
-    maxAge: '1d',
-    etag: true,
-    index: false
-}));
-
-// 6. 404 e handler global de erros (sem vazamento de stack)
-app.use((_req, res) => {
+app.all('/api/*splat', (_req, res) => {
     return res.status(404).json({
         ok: false,
         code: 'NOT_FOUND',
@@ -160,21 +91,14 @@ app.use((_req, res) => {
     });
 });
 
-app.use((erro, _req, res, _next) => {
-    logger.error(
-        { component: 'server', err: erro && erro.message ? erro.message : String(erro) },
-        'unhandled_express_error'
-    );
-    if (res.headersSent) return;
-    return res.status(500).json({
-        ok: false,
-        code: 'INTERNAL_ERROR',
-        erro: 'Ocorreu um erro interno no servidor.',
-        message: 'Ocorreu um erro interno no servidor.'
-    });
-});
+// 6. Redirecionamentos 301 de rotas legadas
+app.get('/landing', (_req, res) => res.redirect(301, '/'));
+app.get(['/bancada', '/bancada/', '/setup', '/setup.html', '/tuning.html'], (_req, res) => res.redirect(301, '/workbench'));
+app.get('/garage.html', (_req, res) => res.redirect(301, '/garage'));
+app.get('/login.html', (_req, res) => res.redirect(301, '/login'));
 
 let httpServer = null;
+let nextApp = null;
 let shuttingDown = false;
 
 async function gracefulShutdown(signal) {
@@ -194,6 +118,10 @@ async function gracefulShutdown(signal) {
                 httpServer.close(() => resolve());
             });
             logger.info({ component: 'server' }, 'http_server_closed');
+        }
+        if (nextApp && typeof nextApp.close === 'function') {
+            await nextApp.close().catch(() => {});
+            logger.info({ component: 'next' }, 'next_closed');
         }
         await closeDatabase();
         clearTimeout(forceTimer);
@@ -221,6 +149,64 @@ async function iniciar() {
         logger.error({ component: 'server', err: erro.message }, 'auth_unavailable_at_boot');
     }
 
+    if (!SKIP_NEXT) {
+        const hasBuild = fs.existsSync(path.join(__dirname, '.next', 'BUILD_ID'));
+        const nextDev = process.env.NODE_ENV === 'development'
+            || (process.env.NODE_ENV !== 'production' && !hasBuild);
+
+        nextApp = next({
+            dev: nextDev,
+            dir: __dirname,
+            quiet: true
+        });
+        const origLog = console.log;
+        const origInfo = console.info;
+        const routeNextLog = (...args) => {
+            const raw = args.map((a) => (typeof a === 'string' ? a : String(a))).join(' ');
+            const cleaned = raw.replace(/\x1b\[[0-9;]*m/g, '').replace(/^[^\x20-\x7E]+/, '').trim();
+            if (cleaned) logger.info({ component: 'next' }, cleaned);
+        };
+        console.log = routeNextLog;
+        console.info = routeNextLog;
+        try {
+            await nextApp.prepare();
+        } finally {
+            console.log = origLog;
+            console.info = origInfo;
+        }
+        const handle = nextApp.getRequestHandler();
+
+        logger.info({ component: 'next', dev: nextDev, hasBuild }, 'next_ready');
+
+        // Express 5: fallback via app.use (nunca app.all('*'))
+        app.use((req, res) => {
+            req.headers['x-ht-pathname'] = req.path || '/';
+            return handle(req, res);
+        });
+    } else {
+        app.use((_req, res) => {
+            return res.status(404).json({
+                ok: false,
+                code: 'NOT_FOUND',
+                message: 'Frontend Next.js desabilitado neste processo (SKIP_NEXT=1).'
+            });
+        });
+    }
+
+    app.use((erro, _req, res, _next) => {
+        logger.error(
+            { component: 'server', err: erro && erro.message ? erro.message : String(erro) },
+            'unhandled_express_error'
+        );
+        if (res.headersSent) return;
+        return res.status(500).json({
+            ok: false,
+            code: 'INTERNAL_ERROR',
+            erro: 'Ocorreu um erro interno no servidor.',
+            message: 'Ocorreu um erro interno no servidor.'
+        });
+    });
+
     httpServer = app.listen(PORT, HOST, () => {
         const rssMb = Number((process.memoryUsage().rss / (1024 * 1024)).toFixed(2));
         logger.info({ component: 'server', host: HOST, port: PORT, rssMb }, 'server_listening');
@@ -235,4 +221,7 @@ async function iniciar() {
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
-iniciar();
+iniciar().catch((erro) => {
+    logger.error({ component: 'server', err: erro && erro.message ? erro.message : String(erro) }, 'server_boot_failed');
+    process.exit(1);
+});
