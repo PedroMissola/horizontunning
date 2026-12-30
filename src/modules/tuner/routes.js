@@ -2,6 +2,7 @@
 
 const express = require('express');
 const { calcularSetupFisico } = require('../../services/motorTunagem');
+const { avaliarSetup } = require('../../services/motorTunagem/avaliacao');
 const { GRUPOS, CAMPOS } = require('../../services/motorTunagem/campos');
 const { validarVeiculo, normalizarCampos, rodarPipeline } = require('../../services/motorTunagem/pipeline');
 const { normalizarLimites } = require('../../shared/limites');
@@ -9,7 +10,7 @@ const { tunerLimiter } = require('../../shared/middleware/security');
 const { requireAuth } = require('../../shared/middleware/requireAuth');
 const { validateBody, jsonSyntaxErrorHandler } = require('../../shared/validate');
 const { logger } = require('../../shared/logger');
-const { calculateSchema, tunerPipelineSchema } = require('./schemas');
+const { calculateSchema, tunerPipelineSchema, evaluateSchema } = require('./schemas');
 
 const router = express.Router();
 
@@ -112,6 +113,31 @@ router.post('/pipeline', validateBody(tunerPipelineSchema), (req, res) => {
             ok: false,
             code: 'TUNER_ERROR',
             message: 'Erro ao executar o pipeline determinístico.'
+        });
+    }
+});
+
+router.post('/evaluate', validateBody(evaluateSchema), (req, res) => {
+    try {
+        const { vehicle, fichaCarro, setup, limites } = req.validatedBody;
+        const dadosVeiculo = vehicle || fichaCarro || {};
+        const lim = normalizarLimites(limites);
+        const avaliacao = avaliarSetup(dadosVeiculo, setup, lim);
+
+        return res.status(200).json({
+            ok: true,
+            origem: 'motor-fisico',
+            score: avaliacao.score,
+            alertas: avaliacao.alertas,
+            charts: avaliacao.charts,
+            diagnostico: avaliacao.diagnostico
+        });
+    } catch (erro) {
+        logger.error({ component: 'tuner', err: erro.message }, 'tuner_evaluate_failed');
+        return res.status(500).json({
+            ok: false,
+            code: 'TUNER_ERROR',
+            message: 'Erro ao avaliar o setup.'
         });
     }
 });

@@ -12,3 +12,7 @@ node_modules/
 .next/dev/
 .git/
 *.log
+
+.agents/
+PROJECT.md
+scripts/test-*.mjs

@@ -12,3 +12,5 @@ certs/
 *.pem
 *.key
 *.log
+.agents/
+PROJECT.md

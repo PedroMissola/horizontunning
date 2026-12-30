@@ -11,7 +11,8 @@
     "db:import-data2": "node scripts/import-data2.mjs",
     "test:auth": "node scripts/test-auth.mjs",
     "test:onda1": "node scripts/test-onda1.mjs",
-    "test:onda2": "node scripts/test-onda2.mjs"
+    "test:onda2": "node scripts/test-onda2.mjs",
+    "test:onda3": "node scripts/test-onda3.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.30.0",

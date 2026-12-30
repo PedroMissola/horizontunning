@@ -115,3 +115,49 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  :root,
+  .dark {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #111827;
+    --card: #ffffff;
+    --card-foreground: #111827;
+    --muted: #f3f4f6;
+    --muted-foreground: #4b5563;
+    --primary: #991b1b;
+    --primary-foreground: #ffffff;
+    --primary-accessible: #991b1b;
+    --border: #d1d5db;
+    --input-border: #9ca3af;
+    --success: #166534;
+    --warning: #92400e;
+    --destructive: #991b1b;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  header,
+  footer,
+  [data-print-hide],
+  [data-print-hide="true"] {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  section,
+  article,
+  table,
+  details {
+    break-inside: avoid;
+  }
+}
+

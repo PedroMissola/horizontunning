@@ -74,10 +74,52 @@ const tunerPipelineSchema = z.object({
     limites: limitesSchema.optional().default({})
 }).strict();
 
+const num = (min, max) => z.coerce.number().finite().min(min).max(max).optional();
+
+const setupValuesSchema = z.object({
+    pneuDianteiro: num(0.5, 5),
+    pneuTraseiro: num(0.5, 5),
+    marchas: num(1, 10),
+    rpmLimite: num(1000, 12000),
+    camberDianteiro: num(-10, 10),
+    camberTraseiro: num(-10, 10),
+    toeDianteiro: num(-5, 5),
+    toeTraseiro: num(-5, 5),
+    casterDianteiro: num(0, 10),
+    arbDianteira: num(1, 100),
+    arbTraseira: num(1, 100),
+    molaDianteira: num(1, 2000),
+    molaTraseira: num(1, 2000),
+    alturaDianteira: num(0, 60),
+    alturaTraseira: num(0, 60),
+    retornoDianteiro: num(1, 40),
+    retornoTraseiro: num(1, 40),
+    compDianteira: num(1, 40),
+    compTraseira: num(1, 40),
+    aeroDianteira: num(0, 1000),
+    aeroTraseira: num(0, 1000),
+    freioBalanco: num(0, 100),
+    freioPressao: num(0, 300),
+    diffDiantAcel: num(0, 100),
+    diffDiantDesac: num(0, 100),
+    diffTrasAcel: num(0, 100),
+    diffTrasDesac: num(0, 100),
+    diffCentro: num(0, 100)
+}).strict();
+
+const evaluateSchema = z.object({
+    vehicle: fichaCarroSchema.optional(),
+    fichaCarro: fichaCarroSchema.optional(),
+    setup: setupValuesSchema.optional().default({}),
+    limites: limitesSchema.optional().default({})
+}).strict();
+
 module.exports = {
     fichaCarroSchema,
     vehicleSchema,
     fieldConfigSchema,
     calculateSchema,
-    tunerPipelineSchema
+    tunerPipelineSchema,
+    setupValuesSchema,
+    evaluateSchema
 };

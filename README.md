@@ -1,68 +1,72 @@
-# 🏎️ Forza Tuning - Simulador de Setups
+# Horizon Tunning
 
-O **Forza Tuning** é uma ferramenta avançada de telemetria e auxílio à tunagem para o *Forza Horizon 6*. O projeto foca em transformar dados complexos de suspensão, aerodinâmica e motor em métricas claras para otimização de performance na pista.
+Plataforma pública de tunagem para **Forza Horizon 6**: catálogo de carros com SEO,
+motor de tunagem determinístico, bancada interativa com gráficos, garagem privada
+por usuário e agente de IA (Gemini) restrito a administradores.
 
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+## Stack
 
-## 🚀 Funcionalidades Principais
+- **Servidor único**: Node.js 22 + Express 5 (`server.js`), uma porta, logs JSON com Pino.
+- **Frontend**: Next.js 16 (App Router) + React 19 + Tailwind CSS v4, servido pelo mesmo processo.
+- **Banco**: PostgreSQL (`pg`), sem Redis e sem SQLite.
+- **Autenticação**: Better Auth (e-mail/username + OTP via Resend) + Cloudflare Turnstile. Veja [AUTH.md](AUTH.md).
+- **Hospedagem**: Square Cloud (`squarecloud.config`, 1 GB RAM).
 
-- **Dashboard de 25+ Métricas:** Integra dados técnicos como relação peso/potência, rigidez de rolagem, força G, e eficiência de tração.
-- **Painel de Diagnóstico Visual:** Barras de progresso e medidores de tendência (Sub/Sobreesterço) em tempo real.
-- **Persistência de Dados:** Integração com SQLite para salvar e carregar seus Setups favoritos.
-- **Configurações Dinâmicas:** Ajuste os limites de calibração do seu simulador e salve-os diretamente no banco de dados.
-- **UI Responsiva:** Design otimizado para desktop e mobile, com animações fluidas e feedback visual instantâneo.
-
-## 📂 Estrutura do Projeto
+## Estrutura
 
 ```text
-├── api/                  # Funções serverless para Vercel
-├── database/             # Armazenamento do SQLite
-├── public/               # Front-end (UI, JS, CSS)
-│   ├── js/               # Lógica de motor e interface
-├── src/                  # Back-end (Routes & Controllers)
-└── vercel.json           # Configuração de deploy
-
+server.js                 # Entrypoint: Express 5 + Next.js, graceful shutdown
+scripts/import-data2.mjs  # Importação manual do catálogo (data2/unified_db_sql)
+src/app/                  # Páginas Next.js (/, /cars, /cars/[slug], /login, /workbench, /garage, /profile, /privacidade, /termos)
+src/components/           # Componentes React (workbench, garage, profile, ui)
+src/modules/              # Rotas da API: auth, catalog, tuner, garage, agent
+src/shared/               # db, logger, cache, validação, middlewares (requireAuth, requireAdmin, security)
+src/services/motorTunagem/# Física do motor de tunagem (fonte única do cálculo)
+src/lib/                  # auth.js (Better Auth) e email.js (Resend)
+data2/                    # SQL do catálogo
 ```
 
-## 🛠️ Tecnologias Utilizadas
+## Rotas principais da API
 
-* **Back-end:** Node.js com Express.
-* **Banco de Dados:** SQLite (via `better-sqlite3`).
-* **Front-end:** HTML5, Tailwind CSS, JavaScript Puro (ES6+).
-* **Deploy:** Vercel.
+| Prefixo | Acesso | Descrição |
+| --- | --- | --- |
+| `/api/auth/*` | público | Better Auth |
+| `/api/me` | sessão | Usuário logado (inclui `role`) |
+| `/api/v1/catalog/*` | público | Catálogo de carros |
+| `/api/v1/tuner/*` | sessão | Cálculo, avaliação (score 0–100, alertas, séries dos gráficos) |
+| `/api/v1/garage/*` | sessão | Carros e setups do próprio usuário (isolamento por `userId`) |
+| `/api/v1/agent/*` | admin | Agente Gemini (usuário comum recebe 403) |
+| `/api/v1/admin/*` | admin | Importação do data2 e manutenção |
+| `/health` | público | Health check |
 
-## 📦 Instalação e Execução
+## Variáveis de ambiente
 
-1. Clone o repositório:
-```bash
-git clone [seu-link-aqui]
+Copie `.env.example` e preencha (no Square Cloud, use a página de variáveis de ambiente).
+Principais: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `APP_URL`,
+`ADMIN_EMAILS`, `RESEND_API_KEY`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`,
+`GEMINI_API_KEY` (nunca gravada no banco), `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`,
+`NEXT_PUBLIC_ADSENSE_CLIENT`.
 
-```
+## Scripts
 
-
-2. Instale as dependências:
 ```bash
 npm install
-
+npm run dev              # desenvolvimento (Next em modo dev)
+npm run build            # build de produção do Next.js (.next/)
+npm start                # produção (max-old-space-size=768)
+npm run typecheck        # next typegen + tsc
+npm run db:import-data2  # importa o catálogo no PostgreSQL
+node scripts/import-data2.mjs --status   # confere a importação
+npm run test:onda1 / test:onda2 / test:onda3   # testes de integração (exigem DATABASE_URL)
 ```
 
+## Deploy (Square Cloud)
 
-3. Inicie o servidor localmente:
-```bash
-node server.js
+O Square Cloud não roda o build: o diretório `.next/` de produção é versionado.
+Antes de cada deploy rode `npm run build` e faça commit do `.next/` gerado
+(`.next/cache`, `trace` e `types` são ignorados). Arquivos de desenvolvimento
+(`scripts/test-*.mjs`, `.agents/`, `PROJECT.md`, `motor_de_tunagem.txt`) ficam fora do
+upload via `.squareignore`.
 
-```
-
-
-4. Acesse em `http://localhost:3000`
-
----
-
-### Dica de Mestre (Deploy):
-Como o `better-sqlite3` é excelente para desenvolvimento local, mas complexo para nuvem serverless (devido à natureza volátil do armazenamento), se você quiser que esse site funcione na Vercel com o banco de dados salvando de verdade, recomendo fortemente dar uma olhada no **[Turso](https://turso.tech/)**. 
-
-É um banco de dados SQLite que você pode plugar no seu projeto atual substituindo apenas a linha de conexão do banco de dados no `setupController.js`. Ele é feito exatamente para rodar na "borda" (Edge) e funciona perfeitamente com projetos como o seu.
+Após o primeiro deploy, carregue o catálogo uma vez: `npm run db:import-data2`
+(ou `POST /api/v1/admin/data2/import` logado como admin).

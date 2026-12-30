@@ -9,9 +9,10 @@ exclusivamente no PostgreSQL do app (sem Redis).
 | --- | --- |
 | `src/lib/auth.js` | Configuração do Better Auth, plugins (`username`, `emailOTP`, `captcha`), rate limit e aplicação do schema no boot |
 | `src/lib/email.js` | Cliente Resend e montagem dos e-mails de código (HTML + texto) |
-| `src/middleware/requireAuth.js` | Protege rotas: valida a sessão e anexa `req.user` / `req.session`, ou responde 401 |
-| `src/frontend/server.js` | Monta `/api/auth/*` (antes de qualquer parser de JSON) e `GET /api/me`, com CORS |
-| `server.js` | Chama `iniciarAuth()` no boot |
+| `src/shared/middleware/requireAuth.js` | Protege rotas: valida a sessão e anexa `req.user` / `req.session`, ou responde 401 |
+| `src/shared/middleware/requireAdmin.js` | Exige `role === "admin"`; demais usuários recebem 403 |
+| `src/modules/auth/routes.js` | Monta `/api/auth/*` (antes de qualquer parser de JSON), `GET /api/me` e `GET /api/public-config` |
+| `server.js` | Servidor único: chama `iniciarAuth()` no boot e serve API + Next.js |
 | `scripts/test-auth.mjs` | Teste ponta a ponta dos fluxos |
 
 ## Variáveis de ambiente
@@ -28,6 +29,7 @@ Configure na página **Variáveis de Ambiente** do app no dashboard.
 | `RESEND_FROM_EMAIL` | recomendada | Remetente verificado, ex.: `Horizon Tunning <auth@seudominio.com>`. Sem domínio verificado, use `onboarding@resend.dev` |
 | `TURNSTILE_SECRET_KEY` | sim | Chave secreta do Cloudflare Turnstile |
 | `TURNSTILE_SITE_KEY` | sim | Chave de site do Cloudflare Turnstile, usada pelo widget em `/login` (é pública) |
+| `ADMIN_EMAILS` | recomendada | E-mails (separados por vírgula) promovidos a `role: "admin"` |
 
 Sem `BETTER_AUTH_SECRET` (ou com menos de 32 caracteres) o app sobe normalmente,
 mas `/api/auth/*` responde 503 e o log registra `Autenticação indisponível no boot`.
@@ -69,13 +71,22 @@ As marcadas com **captcha** exigem o header `x-captcha-response`.
 | POST | `/api/auth/sign-out` | não | `{}` | Invalida a sessão no banco |
 | POST | `/api/auth/email-otp/request-password-reset` | sim | `{ "email" }` | Envia o código de reset |
 | POST | `/api/auth/email-otp/reset-password` | não | `{ "email", "otp", "password" }` | Revoga as sessões existentes |
-| GET | `/api/me` | não | — | Requer cookie de sessão; devolve `user` e `session` |
+| GET | `/api/me` | não | — | Requer cookie de sessão; devolve `user` (com `role`) e `session` |
+
+## Papéis (RBAC)
+
+- Todo cadastro público nasce com `role: "user"`; o campo `role` não é aceito no sign-up.
+- Contas cujo e-mail está em `ADMIN_EMAILS` recebem `role: "admin"`.
+- `/api/v1/tuner/*` e `/api/v1/garage/*` exigem sessão; a garagem filtra sempre pelo `userId` da sessão.
+- `/api/v1/agent/*` e `/api/v1/admin/*` exigem admin (`requireAdmin`); usuário comum recebe **403**.
+  A chave do Gemini vem só de `GEMINI_API_KEY` (nunca do body nem do banco).
 
 ## Tela de login
 
-`/login` (`public/login.html`, `public/css/login.css`, `public/js/login.js`) consome esses
-endpoints e envia o token do Turnstile no header `x-captcha-response`. A chave de site vem de
+`/login` é uma página Next.js (`src/app/login/page.tsx`) que consome esses endpoints e envia o
+token do Turnstile no header `x-captcha-response`. A chave de site vem de
 `GET /api/public-config` (`{ "turnstileSiteKey": "..." }`), alimentada por `TURNSTILE_SITE_KEY`.
+As rotas `/workbench`, `/garage` e `/profile` redirecionam para `/login` sem sessão.
 
 ## Teste ponta a ponta
 
