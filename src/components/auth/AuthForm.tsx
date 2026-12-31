@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Info, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Info } from 'lucide-react';
 import { safeRedirectPath } from '@/lib/utils';
 
 type Panel = 'entrar' | 'cadastro' | 'verificar' | 'reset';
@@ -10,24 +10,6 @@ type AlertState = { type: 'erro' | 'ok' | 'info'; message: string } | null;
 
 const API = '/api/auth';
 const REGEX_USERNAME = /^[a-zA-Z0-9_-]{3,30}$/;
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: {
-          sitekey: string;
-          theme?: 'light' | 'dark' | 'auto';
-          callback?: (token: string) => void;
-          'expired-callback'?: () => void;
-          'error-callback'?: () => void;
-        },
-      ) => string;
-      reset: (widgetId: string) => void;
-    };
-  }
-}
 
 export function AuthForm() {
   const router = useRouter();
@@ -70,24 +52,7 @@ export function AuthForm() {
   const [novaSenha, setNovaSenha] = useState('');
   const [showNovaSenha, setShowNovaSenha] = useState(false);
 
-  // Turnstile
-  const [siteKey, setSiteKey] = useState('');
-  const [captchaNote, setCaptchaNote] = useState('');
-  const captchaSlotRef = useRef<HTMLDivElement | null>(null);
-  const widgetIdRef = useRef<string | null>(null);
-  const tokenCaptchaRef = useRef<string>('');
   const usernameTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const resetCaptcha = useCallback(() => {
-    tokenCaptchaRef.current = '';
-    if (widgetIdRef.current !== null && window.turnstile) {
-      try {
-        window.turnstile.reset(widgetIdRef.current);
-      } catch {
-        // widget ainda não inicializado
-      }
-    }
-  }, []);
 
   const switchPanel = useCallback((nextPanel: Panel) => {
     setPanel(nextPanel);
@@ -95,14 +60,8 @@ export function AuthForm() {
   }, []);
 
   const callAuth = useCallback(
-    async (path: string, body: Record<string, unknown>, withCaptcha: boolean) => {
+    async (path: string, body: Record<string, unknown>, _withCaptcha?: boolean) => {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (withCaptcha) {
-        if (!tokenCaptchaRef.current) {
-          throw new Error('Resolva a verificação anti-bot antes de continuar.');
-        }
-        headers['x-captcha-response'] = tokenCaptchaRef.current;
-      }
 
       const res = await fetch(`${API}${path}`, {
         method: 'POST',
@@ -128,8 +87,6 @@ export function AuthForm() {
         }
       }
 
-      if (withCaptcha) resetCaptcha();
-
       if (!res.ok) {
         const message = data?.message || data?.error || 'Não foi possível concluir a operação.';
         const err = new Error(message) as Error & { status?: number; code?: string };
@@ -139,10 +96,10 @@ export function AuthForm() {
       }
       return data;
     },
-    [resetCaptcha],
+    [],
   );
 
-  // Carrega sessão ativa (redireciona se já logado) e TURNSTILE_SITE_KEY
+  // Carrega sessão ativa (redireciona se já logado)
   useEffect(() => {
     let active = true;
 
@@ -154,70 +111,10 @@ export function AuthForm() {
       })
       .catch(() => {});
 
-    fetch('/api/public-config', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((dados: { turnstileSiteKey?: string } | null) => {
-        if (!active) return;
-        const key = dados?.turnstileSiteKey || '';
-        setSiteKey(key);
-        if (!key) {
-          setCaptchaNote(
-            'Verificação anti-bot indisponível: TURNSTILE_SITE_KEY não configurada no ambiente.',
-          );
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setCaptchaNote('Não foi possível carregar a configuração de verificação anti-bot.');
-        }
-      });
-
     return () => {
       active = false;
     };
   }, [redirectTarget, router]);
-
-  // Render explícito do widget Cloudflare Turnstile
-  useEffect(() => {
-    if (!siteKey || !captchaSlotRef.current) return;
-
-    const renderWidget = () => {
-      if (!captchaSlotRef.current || !window.turnstile || widgetIdRef.current !== null) return;
-      widgetIdRef.current = window.turnstile.render(captchaSlotRef.current, {
-        sitekey: siteKey,
-        theme: 'dark',
-        callback: (token: string) => {
-          tokenCaptchaRef.current = token;
-        },
-        'expired-callback': () => {
-          tokenCaptchaRef.current = '';
-        },
-        'error-callback': () => {
-          tokenCaptchaRef.current = '';
-        },
-      });
-    };
-
-    if (window.turnstile) {
-      renderWidget();
-      return;
-    }
-
-    const existingScript = document.querySelector<HTMLScriptElement>(
-      'script[data-turnstile-loader="true"]',
-    );
-    if (existingScript) {
-      existingScript.addEventListener('load', renderWidget, { once: true });
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.dataset.turnstileLoader = 'true';
-    script.onload = renderWidget;
-    document.head.appendChild(script);
-  }, [siteKey]);
 
   const checkUsernameAvailability = useCallback(
     async (value: string): Promise<boolean> => {
@@ -875,16 +772,6 @@ export function AuthForm() {
           </button>
         </form>
       ) : null}
-
-      <div className="mt-5 border-t border-border pt-4">
-        <div ref={captchaSlotRef} className="flex min-h-[65px] items-center justify-center" />
-        {captchaNote ? (
-          <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
-            <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
-            <span>{captchaNote}</span>
-          </p>
-        ) : null}
-      </div>
     </div>
   );
 }

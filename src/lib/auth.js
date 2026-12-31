@@ -5,7 +5,7 @@
  *
  * - Sem login social/terceiros.
  * - Sessões, verificações e rate limit exclusivamente no PostgreSQL.
- * - Plugins: username, emailOTP (6 dígitos por e-mail) e captcha (Cloudflare Turnstile).
+ * - Plugins: username e emailOTP (6 dígitos por e-mail). Verificação anti-bot (Turnstile) desativada.
  * - RBAC: campo role ("user" | "admin") com input: false (impede auto-promoção no sign-up).
  *   Contas presentes em ADMIN_EMAILS são promovidas automaticamente para "admin".
  */
@@ -38,28 +38,10 @@ function parseAdminEmails() {
     return new Set(emails);
 }
 
-function opcoesAuth({ username, emailOTP, captcha }) {
+function opcoesAuth({ username, emailOTP }) {
     const appUrl = urlApp();
     const baseUrl = urlBase();
     const seguro = baseUrl.startsWith('https://');
-
-    const captchaOptions = {
-        provider: 'cloudflare-turnstile',
-        secretKey: process.env.TURNSTILE_SECRET_KEY || '',
-        endpoints: [
-            '/sign-up/email',
-            '/sign-in/email',
-            '/sign-in/username',
-            '/email-otp/send-verification-otp',
-            '/email-otp/request-password-reset',
-            '/forget-password/email-otp'
-        ]
-    };
-
-    // Somente em testes automatizados permite redirecionar o endpoint siteverify para stub local
-    if (process.env.NODE_ENV === 'test' && process.env.TURNSTILE_VERIFY_URL) {
-        captchaOptions.siteVerifyURLOverride = process.env.TURNSTILE_VERIFY_URL;
-    }
 
     return {
         appName: 'Horizon Tunning',
@@ -162,9 +144,7 @@ function opcoesAuth({ username, emailOTP, captcha }) {
                         logger.error({ component: 'auth', err: erro.message }, 'otp_email_dispatch_failed');
                     });
                 }
-            }),
-
-            captcha(captchaOptions)
+            })
         ]
     };
 }
@@ -205,11 +185,11 @@ async function iniciarAuth() {
         }
 
         const { betterAuth } = await import('better-auth');
-        const { username, emailOTP, captcha } = await import('better-auth/plugins');
+        const { username, emailOTP } = await import('better-auth/plugins');
         const { toNodeHandler, fromNodeHeaders: extrairCabecalhos } = await import('better-auth/node');
         const { getMigrations } = await import('better-auth/db/migration');
 
-        const plugins = { username, emailOTP, captcha };
+        const plugins = { username, emailOTP };
         const opcoes = opcoesAuth(plugins);
         auth = betterAuth(opcoes);
         handlerNode = toNodeHandler(auth);
