@@ -89,12 +89,12 @@ npm run test:onda4                       # validação real do catálogo data2/p
 
 ## Deploy na Square Cloud
 
-`.gitignore` exclui `.next/` e `tsconfig.tsbuildinfo` do Git, enquanto `.squareignore` **mantém** `.next/` (ignorando apenas `.next/cache/`, traces, tipos e dev) e remove artefatos de desenvolvimento (`data2/etl/`, `data2/docker/`, `scripts/test-*.mjs`, `.agents/`, `PROJECT.md`, `motor_de_tunagem.txt`).
+`.gitignore` e `.squareignore` **mantêm** o build de produção `.next/` (ignorando apenas `.next/cache/`, traces, tipos e dev) e excluem `tsconfig.tsbuildinfo`, artefatos de desenvolvimento (`data2/etl/`, `data2/docker/`, `scripts/test-*.mjs`, `.agents/`, `PROJECT.md`, `motor_de_tunagem.txt`), segredos e certificados.
 
 Fluxo recomendado:
 1. Configure todas as variáveis de ambiente no painel da Square Cloud.
 2. Localmente / CI: `npm run typecheck && npm run build && npm run check:predeploy`.
-3. Faça o upload/deploy do pacote contendo `.next/` gerado (respeitando `.squareignore`).
+3. Faça commit/push (ou upload do pacote) contendo o `.next/` gerado.
 4. Após o app subir saudável em `/health`, execute a carga inicial do catálogo uma vez:
    ```bash
    npm run db:import-data2

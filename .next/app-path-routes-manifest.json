@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/cars/[slug]/page": "/cars/[slug]",
+  "/cars/page": "/cars",
+  "/garage/page": "/garage",
+  "/login/page": "/login",
+  "/page": "/",
+  "/privacidade/page": "/privacidade",
+  "/profile/page": "/profile",
+  "/robots.txt/route": "/robots.txt",
+  "/sitemap.xml/route": "/sitemap.xml",
+  "/termos/page": "/termos",
+  "/workbench/page": "/workbench"
+}
