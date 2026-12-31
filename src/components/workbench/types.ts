@@ -345,6 +345,11 @@ export interface CatalogCarDetail extends CatalogCarSummary {
     stockEngineName?: string | null;
     stockEnginePowerKw?: number | null;
     stockEngineTorqueNm?: number | null;
+    displacementL?: number | null;
+    enginePosition?: string | null;
+    latG60?: number | null;
+    latG120?: number | null;
+    redlineRpm?: number | null;
     frontDownforceClampKg?: number | null;
     rearDownforceClampKg?: number | null;
   };
@@ -639,98 +644,154 @@ export function mapCatalogCarToVehicleAndLimits(
   currentEstilo: CanonicalEstilo,
   currentUsoUrbano: boolean,
 ): { vehicle: VehicleSpec; limites: LimitesMap } {
-  const fullName =
-    car.year && car.make && !car.displayName.includes(String(car.year))
-      ? `${car.year} ${car.make} ${car.displayName}`
-      : car.displayName;
+  const clamp = (val: number, min: number, max: number) =>
+    Math.min(max, Math.max(min, val));
 
-  const powerKw =
+  const hasYear = Boolean(car.year && car.displayName.includes(String(car.year)));
+  const hasMake = Boolean(
+    car.make && car.displayName.toLowerCase().startsWith(car.make.toLowerCase()),
+  );
+  const nameWithMake =
+    car.make && !hasMake ? `${car.make} ${car.displayName}` : car.displayName;
+  const fullName =
+    car.year && !hasYear ? `${car.year} ${nameWithMake}` : nameWithMake;
+
+  const rawPowerKw =
     (car.specs?.stockEnginePowerKw && Number(car.specs.stockEnginePowerKw)) ||
     (car.stockEngine?.kw && Number(car.stockEngine.kw)) ||
     DEFAULT_VEHICLE.potencia;
 
-  const torqueNm =
+  const rawTorqueNm =
     (car.specs?.stockEngineTorqueNm && Number(car.specs.stockEngineTorqueNm)) ||
     (car.stockEngine?.torqueNm && Number(car.stockEngine.torqueNm)) ||
     DEFAULT_VEHICLE.torque;
 
   const peso =
     car.curbWeightKg && Number(car.curbWeightKg) >= 200
-      ? Math.round(Number(car.curbWeightKg))
+      ? Math.round(clamp(Number(car.curbWeightKg), 200, 6000))
       : DEFAULT_VEHICLE.peso;
 
   let pesoDianteira = DEFAULT_VEHICLE.pesoDianteira;
   if (typeof car.weightDistFront === 'number' && Number.isFinite(car.weightDistFront)) {
-    pesoDianteira =
+    const pct =
       car.weightDistFront <= 1
         ? Math.round(car.weightDistFront * 1000) / 10
         : Math.round(car.weightDistFront * 10) / 10;
+    pesoDianteira = clamp(pct, 10, 90);
   }
 
   const velMax =
     car.specs?.topSpeedMph && Number(car.specs.topSpeedMph) > 30
-      ? Math.round(Number(car.specs.topSpeedMph) * 1.60934)
+      ? Math.round(clamp(Number(car.specs.topSpeedMph) * 1.60934, 50, 700))
       : DEFAULT_VEHICLE.velocidadeMaxima;
 
+  const dispCandidate =
+    car.specs?.displacementL && Number(car.specs.displacementL) >= 0.1 && Number(car.specs.displacementL) <= 20
+      ? Number(car.specs.displacementL)
+      : car.stockEngine?.dispL && Number(car.stockEngine.dispL) >= 0.1 && Number(car.stockEngine.dispL) <= 20
+        ? Number(car.stockEngine.dispL)
+        : DEFAULT_VEHICLE.cilindrada;
+
+  const latGCandidate = car.specs?.latG60 ?? car.specs?.latG120;
+  const gLateral =
+    typeof latGCandidate === 'number' && Number.isFinite(latGCandidate) && latGCandidate >= 0.2 && latGCandidate <= 5
+      ? Math.round(latGCandidate * 100) / 100
+      : DEFAULT_VEHICLE.gLateral;
+
+  const rpmLimite =
+    typeof car.specs?.redlineRpm === 'number' && Number.isFinite(car.specs.redlineRpm) && car.specs.redlineRpm >= 1000 && car.specs.redlineRpm <= 12000
+      ? Math.round(car.specs.redlineRpm)
+      : DEFAULT_VEHICLE.rpmLimite;
+
   const vehicle: VehicleSpec = {
-    nomeCarro: fullName,
-    potencia: Math.round(powerKw * 10) / 10,
+    nomeCarro: fullName.trim().slice(0, 160),
+    potencia: Math.round(clamp(rawPowerKw, 1, 5000) * 10) / 10,
     unidadePotencia: 'kW',
-    torque: Math.round(torqueNm * 10) / 10,
+    torque: Math.round(clamp(rawTorqueNm, 1, 10000) * 10) / 10,
     unidadeTorque: 'Nm',
     peso,
     pesoDianteira,
-    cilindrada:
-      car.stockEngine?.dispL && Number(car.stockEngine.dispL) > 0
-        ? Number(car.stockEngine.dispL)
-        : DEFAULT_VEHICLE.cilindrada,
+    cilindrada: dispCandidate,
     transmissao: normalizeDrivetrain(car.drivetrain),
-    posicaoMotor: DEFAULT_VEHICLE.posicaoMotor,
+    posicaoMotor: car.specs?.enginePosition
+      ? normalizeEnginePosition(car.specs.enginePosition)
+      : DEFAULT_VEHICLE.posicaoMotor,
     velocidadeMaxima: velMax,
     acel0a97:
       car.specs?.time0to60Sec && Number(car.specs.time0to60Sec) >= 0.3
-        ? Number(car.specs.time0to60Sec)
+        ? Math.round(clamp(Number(car.specs.time0to60Sec), 0.3, 30) * 100) / 100
         : DEFAULT_VEHICLE.acel0a97,
     acel0a161:
       car.specs?.time0to100Sec && Number(car.specs.time0to100Sec) >= 0.5
-        ? Number(car.specs.time0to100Sec)
+        ? Math.round(clamp(Number(car.specs.time0to100Sec), 0.5, 60) * 100) / 100
         : DEFAULT_VEHICLE.acel0a161,
-    gLateral: DEFAULT_VEHICLE.gLateral,
+    gLateral,
     tipoPneu: DEFAULT_VEHICLE.tipoPneu,
     estiloPilotagem: currentEstilo,
     usoUrbano: currentUsoUrbano,
-    marchas: car.numGears && car.numGears > 0 ? car.numGears : DEFAULT_VEHICLE.marchas,
-    rpmLimite: DEFAULT_VEHICLE.rpmLimite,
+    marchas: car.numGears && car.numGears > 0 ? Math.round(clamp(car.numGears, 1, 10)) : DEFAULT_VEHICLE.marchas,
+    rpmLimite,
   };
 
   const limites: LimitesMap = { ...DEFAULT_LIMITS_FALLBACK };
   if (car.tuningBounds && typeof car.tuningBounds === 'object') {
     const tb = car.tuningBounds as Record<string, unknown>;
     const num = (k: string): number | null => {
-      const v = Number(tb[k]);
+      const raw = tb[k];
+      if (raw === null || raw === undefined || raw === '') return null;
+      const v = Number(raw);
       return Number.isFinite(v) ? v : null;
     };
-    const assign = (targetKey: string, sourceKeys: string[]) => {
+    const assign = (targetKey: string, sourceKeys: string[], transform?: (v: number) => number) => {
       for (const sk of sourceKeys) {
         const val = num(sk);
         if (val !== null) {
-          limites[targetKey] = val;
+          limites[targetKey] = transform ? transform(val) : val;
           return;
         }
       }
     };
-    assign('molaDiantMin', ['front_spring_min_n_mm', 'molaDiantMin']);
-    assign('molaDiantMax', ['front_spring_max_n_mm', 'molaDiantMax']);
-    assign('molaTrasMin', ['rear_spring_min_n_mm', 'molaTrasMin']);
-    assign('molaTrasMax', ['rear_spring_max_n_mm', 'molaTrasMax']);
-    assign('alturaDiantMin', ['front_ride_height_min_cm', 'alturaDiantMin']);
-    assign('alturaDiantMax', ['front_ride_height_max_cm', 'alturaDiantMax']);
-    assign('alturaTrasMin', ['rear_ride_height_min_cm', 'alturaTrasMin']);
-    assign('alturaTrasMax', ['rear_ride_height_max_cm', 'alturaTrasMax']);
-    assign('aeroDiantMin', ['front_aero_min_kgf', 'aeroDiantMin']);
-    assign('aeroDiantMax', ['front_aero_max_kgf', 'aeroDiantMax']);
-    assign('aeroTrasMin', ['rear_aero_min_kgf', 'aeroTrasMin']);
-    assign('aeroTrasMax', ['rear_aero_max_kgf', 'aeroTrasMax']);
+    const assignRideHeight = (targetKey: string, mmKey: string, fallbackKeys: string[]) => {
+      const mm = num(mmKey);
+      if (mm !== null && mm > 0) {
+        limites[targetKey] = Math.round((mm / 10) * 10) / 10;
+        return;
+      }
+      assign(targetKey, fallbackKeys);
+    };
+
+    assign('molaDiantMin', ['spring_front_min_nmm', 'front_spring_min_n_mm', 'molaDiantMin']);
+    assign('molaDiantMax', ['spring_front_max_nmm', 'front_spring_max_n_mm', 'molaDiantMax']);
+    assign('molaTrasMin', ['spring_rear_min_nmm', 'rear_spring_min_n_mm', 'molaTrasMin']);
+    assign('molaTrasMax', ['spring_rear_max_nmm', 'rear_spring_max_n_mm', 'molaTrasMax']);
+
+    assignRideHeight('alturaDiantMin', 'ride_height_front_min_mm', ['front_ride_height_min_cm', 'alturaDiantMin']);
+    assignRideHeight('alturaDiantMax', 'ride_height_front_max_mm', ['front_ride_height_max_cm', 'alturaDiantMax']);
+    assignRideHeight('alturaTrasMin', 'ride_height_rear_min_mm', ['rear_ride_height_min_cm', 'alturaTrasMin']);
+    assignRideHeight('alturaTrasMax', 'ride_height_rear_max_mm', ['rear_ride_height_max_cm', 'alturaTrasMax']);
+
+    assign('arbDiantMin', ['arb_front_min', 'arbDiantMin']);
+    assign('arbDiantMax', ['arb_front_max', 'arbDiantMax']);
+    assign('arbTrasMin', ['arb_rear_min', 'arbTrasMin']);
+    assign('arbTrasMax', ['arb_rear_max', 'arbTrasMax']);
+
+    const aeroFrontMax = num('aero_front_max_kg');
+    if (aeroFrontMax !== null && aeroFrontMax > 0) {
+      limites.aeroDiantMax = aeroFrontMax;
+      limites.aeroDiantMin = Math.min(limites.aeroDiantMin, Math.round(aeroFrontMax * 0.4));
+    } else {
+      assign('aeroDiantMin', ['front_aero_min_kgf', 'aeroDiantMin']);
+      assign('aeroDiantMax', ['front_aero_max_kgf', 'aeroDiantMax']);
+    }
+
+    const aeroRearMax = num('aero_rear_max_kg');
+    if (aeroRearMax !== null && aeroRearMax > 0) {
+      limites.aeroTrasMax = aeroRearMax;
+      limites.aeroTrasMin = Math.min(limites.aeroTrasMin, Math.round(aeroRearMax * 0.4));
+    } else {
+      assign('aeroTrasMin', ['rear_aero_min_kgf', 'aeroTrasMin']);
+      assign('aeroTrasMax', ['rear_aero_max_kgf', 'aeroTrasMax']);
+    }
   }
 
   return { vehicle, limites };

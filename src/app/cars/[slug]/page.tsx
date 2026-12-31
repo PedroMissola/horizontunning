@@ -191,6 +191,20 @@ export default async function CarDetailPage({
               {car.stockEngine.asp}) • {car.stockEngine.kw} kW / {car.stockEngine.torqueNm} Nm
             </p>
           </section>
+        ) : car.specs?.stockEngineName || car.specs?.enginePosition || car.specs?.displacementL ? (
+          <section className="mt-8 rounded-xl border border-border bg-card p-6">
+            <h2 className="text-xl font-semibold text-foreground">Motor e layout</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {[
+                car.specs?.stockEngineName || null,
+                car.specs?.displacementL ? `${car.specs.displacementL}L` : null,
+                car.specs?.enginePosition ? `Motor ${car.specs.enginePosition}` : null,
+                car.specs?.redlineRpm ? `Redline ${car.specs.redlineRpm} rpm` : null,
+              ]
+                .filter(Boolean)
+                .join(' • ')}
+            </p>
+          </section>
         ) : null}
 
         {car.swaps && car.swaps.length > 0 ? (
@@ -233,8 +247,15 @@ export default async function CarDetailPage({
               <div className="rounded-lg border border-border bg-card p-4">
                 <dt className="text-xs text-muted-foreground">Molas Dianteira (N/mm)</dt>
                 <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
-                  {formatNumber(tuningBounds.spring_front_min_display_nmm)} —{' '}
-                  {formatNumber(tuningBounds.spring_front_max_display_nmm)}
+                  {formatNumber(tuningBounds.spring_front_min_nmm)} —{' '}
+                  {formatNumber(tuningBounds.spring_front_max_nmm)}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-border bg-card p-4">
+                <dt className="text-xs text-muted-foreground">Molas Traseira (N/mm)</dt>
+                <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
+                  {formatNumber(tuningBounds.spring_rear_min_nmm)} —{' '}
+                  {formatNumber(tuningBounds.spring_rear_max_nmm)}
                 </dd>
               </div>
               <div className="rounded-lg border border-border bg-card p-4">
@@ -242,6 +263,20 @@ export default async function CarDetailPage({
                 <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
                   {formatNumber(tuningBounds.ride_height_front_min_mm)} —{' '}
                   {formatNumber(tuningBounds.ride_height_front_max_mm)}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-border bg-card p-4">
+                <dt className="text-xs text-muted-foreground">Altura Traseira (mm)</dt>
+                <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
+                  {formatNumber(tuningBounds.ride_height_rear_min_mm)} —{' '}
+                  {formatNumber(tuningBounds.ride_height_rear_max_mm)}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-border bg-card p-4">
+                <dt className="text-xs text-muted-foreground">ARB Diant / Tras</dt>
+                <dd className="mt-1 font-mono text-sm font-semibold text-foreground">
+                  {formatNumber(tuningBounds.arb_front_min)}–{formatNumber(tuningBounds.arb_front_max)} /{' '}
+                  {formatNumber(tuningBounds.arb_rear_min)}–{formatNumber(tuningBounds.arb_rear_max)}
                 </dd>
               </div>
               <div className="rounded-lg border border-border bg-card p-4">

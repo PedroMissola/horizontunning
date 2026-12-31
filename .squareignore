@@ -4,6 +4,8 @@
 certs/
 *.pem
 *.key
+*.p12
+*.pfx
 node_modules/
 .next/cache/
 .next/trace
@@ -11,8 +13,11 @@ node_modules/
 .next/types/
 .next/dev/
 .git/
-*.log
-
 .agents/
 PROJECT.md
+data2/etl/
+data2/docker/
 scripts/test-*.mjs
+motor_de_tunagem.txt
+tsconfig.tsbuildinfo
+*.log

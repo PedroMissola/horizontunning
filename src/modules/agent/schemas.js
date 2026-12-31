@@ -8,7 +8,7 @@ const {
     fieldConfigSchema
 } = require('../tuner/schemas');
 
-// Estritamente SEM apiKeyOverride: apenas process.env.GEMINI_API_KEY é aceita no servidor.
+// Proibido aceitar chave de API pelo body: apenas process.env.GEMINI_API_KEY é aceita no servidor.
 const agentTunningSchema = z.object({
     fichaCarro: fichaCarroSchema.optional().default({}),
     limites: limitesSchema.optional().default({}),

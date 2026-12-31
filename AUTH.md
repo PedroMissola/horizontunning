@@ -73,22 +73,28 @@ As marcadas com **captcha** exigem o header `x-captcha-response`.
 | POST | `/api/auth/email-otp/reset-password` | não | `{ "email", "otp", "password" }` | Revoga as sessões existentes |
 | GET | `/api/me` | não | — | Requer cookie de sessão; devolve `user` (com `role`) e `session` |
 
-## Papéis (RBAC)
+## Papéis (RBAC) e Proteção de `/api/v1/*`
 
-- Todo cadastro público nasce com `role: "user"`; o campo `role` não é aceito no sign-up.
-- Contas cujo e-mail está em `ADMIN_EMAILS` recebem `role: "admin"`.
-- `/api/v1/tuner/*` e `/api/v1/garage/*` exigem sessão; a garagem filtra sempre pelo `userId` da sessão.
-- `/api/v1/agent/*` e `/api/v1/admin/*` exigem admin (`requireAdmin`); usuário comum recebe **403**.
-  A chave do Gemini vem só de `GEMINI_API_KEY` (nunca do body nem do banco).
+- O campo `user.role` aceita `"user"` (padrão) ou `"admin"`, definido com `input: false` no Better Auth — qualquer tentativa de enviar `role: "admin"` no cadastro público é ignorada.
+- Contas cujo e-mail consta em `ADMIN_EMAILS` (lista separada por vírgula) são promovidas automaticamente para `role: "admin"`.
+- O middleware `requireAdmin` verifica `req.user` e `req.user.role === 'admin'`; usuários comuns recebem **HTTP `403`** com `{ ok: false, code: 'FORBIDDEN_ADMIN_ONLY' }`.
 
-## Tela de login
+| Prefixo | Proteção | Comportamento para não autorizado |
+| --- | --- | --- |
+| `/api/v1/catalog/*` | Público (somente leitura + `catalogLimiter`) | — |
+| `/api/v1/tuner/*` | `requireAuth` + `tunerLimiter` | `401` sem sessão |
+| `/api/v1/garage/*` | `requireAuth` + `garageLimiter` + filtro `user_id = req.user.id` | `401` sem sessão; `404` para IDs de outra conta (anti-IDOR) |
+| `/api/v1/agent/*` | `requireAuth` + `requireAdmin` + `agentLimiter` | `401` sem sessão; `403` para `role !== 'admin'` |
+| `/api/v1/admin/*` | `requireAuth` + `requireAdmin` + `agentLimiter` | `401` sem sessão; `403` para `role !== 'admin'` |
 
-`/login` é uma página Next.js (`src/app/login/page.tsx`) que consome esses endpoints e envia o
-token do Turnstile no header `x-captcha-response`. A chave de site vem de
-`GET /api/public-config` (`{ "turnstileSiteKey": "..." }`), alimentada por `TURNSTILE_SITE_KEY`.
-As rotas `/workbench`, `/garage` e `/profile` redirecionam para `/login` sem sessão.
+- A chave da API Gemini é lida **exclusivamente** de `process.env.GEMINI_API_KEY`: nunca é gravada no banco de dados nem aceita no corpo das requisições.
 
-## Teste ponta a ponta
+## Tela de login e rotas protegidas
+
+`/login` é uma página Next.js (`src/app/login/page.tsx`) com `robots: noindex, nofollow` e zero scripts de Ads/Analytics. Ela consome `/api/auth/*` enviando o token do Turnstile no header `x-captcha-response`; a chave de site vem de `GET /api/public-config` (`{ "turnstileSiteKey": "..." }`), alimentada por `TURNSTILE_SITE_KEY`.
+As rotas privadas `/workbench`, `/garage` e `/profile` redirecionam (`307`) para `/login` sem sessão, também com `noindex` e sem Ads/GA4.
+
+## Testes
 
 ```bash
 TEST_BASE_URL=https://horizontunning.squareweb.app \
@@ -102,3 +108,8 @@ node scripts/test-auth.mjs
   estar com a secret key de teste do Turnstile (`1x0000000000000000000000000000000AA`).
 - `OTP_CODE`: código recebido por e-mail. Sem ele, o script valida até o envio do
   código e marca as etapas seguintes como puladas.
+- Suítes automatizadas locais (com PostgreSQL 16 via `DATABASE_URL`):
+  - `npm run test:onda1` (RBAC, IDOR, auto-promoção bloqueada, Zod, logs Pino)
+  - `npm run test:onda2` (SSR, SEO, Consent Mode v2, `/login` sem Ads)
+  - `npm run test:onda3` (evaluate, E2E autenticado, rotas privadas)
+  - `npm run test:onda4` (catálogo real `data2` / `pg_core` + E2E)
