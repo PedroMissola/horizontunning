@@ -48,7 +48,7 @@ function montarSsl() {
     const url = process.env.DATABASE_URL || '';
     const exigeSsl = /sslmode=(require|verify-ca|verify-full)/i.test(url)
         || String(process.env.PGSSLMODE || '').toLowerCase() === 'require';
-    if (exigeSsl) return { rejectUnauthorized: false };
+    if (exigeSsl) return { rejectUnauthorized: true };
     return undefined;
 }
 

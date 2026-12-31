@@ -120,9 +120,15 @@ export interface CatalogCarDetail extends CatalogCarSummary {
     stockEngineName?: string | null;
     stockEnginePowerKw?: number | null;
     stockEngineTorqueNm?: number | null;
+    displacementL?: number | null;
+    enginePosition?: string | null;
+    latG60?: number | null;
+    latG120?: number | null;
+    redlineRpm?: number | null;
     frontDownforceClampKg?: number | null;
     rearDownforceClampKg?: number | null;
   } | null;
+  tuningBounds?: Record<string, unknown> | null;
   stockEngine?: {
     id?: string;
     nome?: string;
@@ -247,8 +253,16 @@ export function mapCatalogCarToGaragePayload(detail: CatalogCarDetail): GarageCa
   );
   if (torqueNm !== undefined) payload.torque = torqueNm;
 
-  const disp = clampOrUndefined(detail.stockEngine?.dispL, 0.1, 20);
+  const rawPos = (detail.specs?.enginePosition || '').trim();
+  if (rawPos === 'Dianteiro' || rawPos === 'Central' || rawPos === 'Traseiro') {
+    payload.posicaoMotor = rawPos;
+  }
+
+  const disp = clampOrUndefined(detail.specs?.displacementL ?? detail.stockEngine?.dispL, 0.1, 20);
   if (disp !== undefined) payload.cilindrada = disp;
+
+  const latG = clampOrUndefined(detail.specs?.latG60 ?? detail.specs?.latG120, 0.2, 5);
+  if (latG !== undefined) payload.gLateral = latG;
 
   if (detail.specs?.topSpeedMph) {
     const kmh = clampOrUndefined(Number(detail.specs.topSpeedMph) * 1.60934, 50, 700);
@@ -260,6 +274,53 @@ export function mapCatalogCarToGaragePayload(detail: CatalogCarDetail): GarageCa
 
   const acel161 = clampOrUndefined(detail.specs?.time0to100Sec, 0.5, 60);
   if (acel161 !== undefined) payload.acel0a161 = acel161;
+
+  if (detail.tuningBounds && typeof detail.tuningBounds === 'object') {
+    const tb = detail.tuningBounds as Record<string, unknown>;
+    const num = (k: string): number | null => {
+      const raw = tb[k];
+      if (raw === null || raw === undefined || raw === '') return null;
+      const v = Number(raw);
+      return Number.isFinite(v) ? v : null;
+    };
+    const limites: GarageLimits = {};
+    const setIf = (target: string, val: number | null) => {
+      if (val !== null) limites[target] = val;
+    };
+    setIf('molaDiantMin', num('spring_front_min_nmm'));
+    setIf('molaDiantMax', num('spring_front_max_nmm'));
+    setIf('molaTrasMin', num('spring_rear_min_nmm'));
+    setIf('molaTrasMax', num('spring_rear_max_nmm'));
+
+    const rhFMin = num('ride_height_front_min_mm');
+    const rhFMax = num('ride_height_front_max_mm');
+    const rhRMin = num('ride_height_rear_min_mm');
+    const rhRMax = num('ride_height_rear_max_mm');
+    if (rhFMin !== null && rhFMin > 0) limites.alturaDiantMin = Math.round((rhFMin / 10) * 10) / 10;
+    if (rhFMax !== null && rhFMax > 0) limites.alturaDiantMax = Math.round((rhFMax / 10) * 10) / 10;
+    if (rhRMin !== null && rhRMin > 0) limites.alturaTrasMin = Math.round((rhRMin / 10) * 10) / 10;
+    if (rhRMax !== null && rhRMax > 0) limites.alturaTrasMax = Math.round((rhRMax / 10) * 10) / 10;
+
+    setIf('arbDiantMin', num('arb_front_min'));
+    setIf('arbDiantMax', num('arb_front_max'));
+    setIf('arbTrasMin', num('arb_rear_min'));
+    setIf('arbTrasMax', num('arb_rear_max'));
+
+    const aeroFMax = num('aero_front_max_kg');
+    if (aeroFMax !== null && aeroFMax > 0) {
+      limites.aeroDiantMax = aeroFMax;
+      limites.aeroDiantMin = Math.round(aeroFMax * 0.4);
+    }
+    const aeroRMax = num('aero_rear_max_kg');
+    if (aeroRMax !== null && aeroRMax > 0) {
+      limites.aeroTrasMax = aeroRMax;
+      limites.aeroTrasMin = Math.round(aeroRMax * 0.4);
+    }
+
+    if (Object.keys(limites).length > 0) {
+      payload.limites = limites;
+    }
+  }
 
   return payload;
 }

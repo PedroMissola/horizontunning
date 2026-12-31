@@ -52,6 +52,11 @@ export interface CatalogCarDetail extends CatalogCarSummary {
     stockEngineName?: string | null;
     stockEnginePowerKw?: number | null;
     stockEngineTorqueNm?: number | null;
+    displacementL?: number | null;
+    enginePosition?: string | null;
+    latG60?: number | null;
+    latG120?: number | null;
+    redlineRpm?: number | null;
     frontDownforceClampKg?: number | null;
     rearDownforceClampKg?: number | null;
   };
@@ -114,7 +119,7 @@ export async function listCatalogCarsServer(filters: {
   const service = getCatalogService();
   return service.listCatalogCars({
     page: Math.max(1, Number(filters.page) || 1),
-    limit: Math.min(1000, Math.max(1, Number(filters.limit) || 24)),
+    limit: Math.min(2000, Math.max(1, Number(filters.limit) || 24)),
     q: filters.q?.trim() || undefined,
     make: filters.make?.trim() || undefined,
     drivetrain: filters.drivetrain?.trim() || undefined,

@@ -128,10 +128,44 @@ async function checkPgCoreAvailability() {
     return availability;
 }
 
+function cleanPgLabel(value) {
+    if (value === null || value === undefined) return null;
+    const trimmed = String(value).trim();
+    if (!trimmed || /^_&/.test(trimmed)) return null;
+    return trimmed;
+}
+
+function mapEnginePlacement(id) {
+    const n = Number(id);
+    if (n === 1) return 'Dianteiro';
+    if (n === 2) return 'Central';
+    if (n === 3) return 'Traseiro';
+    return null;
+}
+
 function mapPgSummaryRow(row) {
-    const make = row.make_display_name || row.make_name || row.brand_en || null;
-    const name = row.tuner_display_name || row.display_name || row.name_en || row.model_short || `Car ${row.car_id}`;
-    const slug = `${slugify(`${row.year || ''} ${make || ''} ${name}`)}-${row.car_id}`;
+    const make = cleanPgLabel(row.brand_en)
+        || cleanPgLabel(row.make_html_label)
+        || cleanPgLabel(row.make_display_name)
+        || cleanPgLabel(row.make_name)
+        || null;
+    const tunerName = cleanPgLabel(row.tuner_display_name);
+    const name = cleanPgLabel(row.name_en)
+        || (tunerName
+            ? (make && !tunerName.toLowerCase().startsWith(make.toLowerCase()) ? `${make} ${tunerName}` : tunerName)
+            : null)
+        || cleanPgLabel(row.display_name)
+        || cleanPgLabel(row.model_short)
+        || cleanPgLabel(row.media_name)
+        || `Car ${row.car_id}`;
+    const nameHasMake = Boolean(make && name.toLowerCase().startsWith(make.toLowerCase()));
+    const slugBase = nameHasMake ? `${row.year || ''} ${name}` : `${row.year || ''} ${make || ''} ${name}`;
+    const slug = `${slugify(slugBase)}-${row.car_id}`;
+
+    const rawWeight = row.curb_weight !== null && row.curb_weight !== undefined ? Number(row.curb_weight) : null;
+    const curbWeightKg = rawWeight !== null && Number.isFinite(rawWeight) && rawWeight > 0
+        ? Math.round((rawWeight < 150 ? rawWeight * 100 : rawWeight) * 10) / 10
+        : null;
 
     return {
         id: row.car_id,
@@ -143,7 +177,7 @@ function mapPgSummaryRow(row) {
         pi: row.pi !== null && row.pi !== undefined ? Number(row.pi) : null,
         classLetter: row.class_letter || (row.pi ? classificarPI(row.pi) : null),
         drivetrain: row.drive_label || null,
-        curbWeightKg: row.curb_weight !== null && row.curb_weight !== undefined ? Number(row.curb_weight) : null,
+        curbWeightKg,
         weightDistFront: row.weight_distribution !== null && row.weight_distribution !== undefined ? Number(row.weight_distribution) : null,
         numGears: row.num_gears || null,
         hasFullPhysics: Boolean(row.has_full_physics)
@@ -174,12 +208,12 @@ async function listCatalogCars(filters) {
         if (q) {
             params.push(`%${q}%`);
             const idx = params.length;
-            where.push(`(COALESCE(display_name, '') ILIKE $${idx} OR COALESCE(tuner_display_name, '') ILIKE $${idx} OR COALESCE(name_en, '') ILIKE $${idx} OR COALESCE(make_name, '') ILIKE $${idx} OR COALESCE(make_display_name, '') ILIKE $${idx})`);
+            where.push(`(COALESCE(name_en, '') ILIKE $${idx} OR COALESCE(brand_en, '') ILIKE $${idx} OR COALESCE(tuner_display_name, '') ILIKE $${idx} OR COALESCE(display_name, '') ILIKE $${idx} OR COALESCE(make_html_label, '') ILIKE $${idx} OR COALESCE(media_name, '') ILIKE $${idx})`);
         }
         if (make) {
             params.push(`%${make}%`);
             const idx = params.length;
-            where.push(`(COALESCE(make_display_name, '') ILIKE $${idx} OR COALESCE(make_name, '') ILIKE $${idx} OR COALESCE(brand_en, '') ILIKE $${idx})`);
+            where.push(`(COALESCE(brand_en, '') ILIKE $${idx} OR COALESCE(make_html_label, '') ILIKE $${idx} OR COALESCE(make_display_name, '') ILIKE $${idx} OR COALESCE(make_name, '') ILIKE $${idx})`);
         }
         if (drivetrain) {
             params.push(drivetrain.toUpperCase());
@@ -200,13 +234,13 @@ async function listCatalogCars(filters) {
         params.push(limit, offset);
         const dataRes = await query(
             `SELECT
-                car_id, year, make_name, make_display_name, brand_en,
+                car_id, year, make_name, make_display_name, make_html_label, brand_en,
                 display_name, tuner_display_name, name_en, model_short, media_name,
                 pi, class_letter, drive_label, curb_weight, weight_distribution,
                 num_gears, has_full_physics
              FROM core.v_car_complete_profile
              ${whereSql}
-             ORDER BY make_display_name NULLS LAST, make_name NULLS LAST, year DESC NULLS LAST, display_name ASC NULLS LAST
+             ORDER BY COALESCE(brand_en, make_html_label, make_display_name, make_name) ASC NULLS LAST, year DESC NULLS LAST, COALESCE(name_en, tuner_display_name, display_name) ASC NULLS LAST, car_id ASC
              LIMIT $${params.length - 1} OFFSET $${params.length}`,
             params
         );
@@ -294,7 +328,13 @@ async function getCatalogCarBySlug(rawSlug) {
                 `SELECT * FROM core.v_car_complete_profile WHERE car_id = $1 AND COALESCE(is_npc, FALSE) = FALSE LIMIT 1`,
                 [carIdCandidate]
             );
-            rows = qRes.rows;
+            if (qRes.rows[0]) {
+                const isExactNumeric = /^\d+$/.test(slug);
+                const canonicalSlug = mapPgSummaryRow(qRes.rows[0]).slug;
+                if (isExactNumeric || canonicalSlug === slug) {
+                    rows = qRes.rows;
+                }
+            }
         }
 
         if (!rows.length) {
@@ -316,11 +356,43 @@ async function getCatalogCarBySlug(rawSlug) {
                 tuningBounds = bRes.rows[0] || null;
             }
 
+            const simPowerKw = Number(row.sim_peak_power) > 0
+                ? Math.round((Number(row.sim_peak_power) / 10) * 10) / 10
+                : null;
+            const fallbackPowerKw = Number(row.stock_engine_graphing_max_power_kw) > 0
+                ? Math.round(Number(row.stock_engine_graphing_max_power_kw) * 10) / 10
+                : null;
+            const simTorqueNm = Number(row.sim_peak_torque) > 0
+                ? Math.round(Number(row.sim_peak_torque) * 100 * 10) / 10
+                : null;
+            const fallbackTorqueNm = Number(row.stock_engine_graphing_max_torque_nm) > 0
+                ? Math.round(Number(row.stock_engine_graphing_max_torque_nm) * 10) / 10
+                : null;
+            const displacementL = Number(row.displacement) > 0
+                ? Math.round((Number(row.displacement) / 1000) * 10) / 10
+                : null;
+            const latG60 = Number(row.sim_lat_gees60_mph) > 0
+                ? Math.round(Number(row.sim_lat_gees60_mph) * 100) / 100
+                : null;
+            const latG120 = Number(row.sim_lat_gees120_mph) > 0
+                ? Math.round(Number(row.sim_lat_gees120_mph) * 100) / 100
+                : null;
+            const redlineRpm = Number(row.sim_redline_rpm_html) > 0
+                ? Math.round(Number(row.sim_redline_rpm_html))
+                : (Number(row.sim_redline_ang_vel) > 0
+                    ? Math.round(Number(row.sim_redline_ang_vel) * 9.5493)
+                    : null);
+            const topSpeedMph = row.top_speed_mph !== null && row.top_speed_mph !== undefined
+                ? Number(row.top_speed_mph)
+                : (Number(row.sim_top_speed) > 0
+                    ? Math.round(Number(row.sim_top_speed) * 2.23694 * 10) / 10
+                    : null);
+
             result = {
                 data: {
                     ...mapPgSummaryRow(row),
-                    country: row.country_name || null,
-                    bucket: row.bucket_name_en || row.bucket_name_zh || null,
+                    country: cleanPgLabel(row.country_name),
+                    bucket: cleanPgLabel(row.bucket_name_en) || cleanPgLabel(row.bucket_name_zh),
                     specs: {
                         wheelbaseM: row.stock_wheelbase_m,
                         frontTrackM: row.stock_front_track_m,
@@ -331,12 +403,17 @@ async function getCatalogCarBySlug(rawSlug) {
                         rearTireWidthMm: row.rear_tire_width_mm,
                         rearTireAspect: row.rear_tire_aspect,
                         rearWheelDiameterIn: row.rear_wheel_diameter_in,
-                        time0to60Sec: row.time_0_60_sec,
-                        time0to100Sec: row.time_0_100_sec,
-                        topSpeedMph: row.top_speed_mph,
-                        stockEngineName: row.stock_engine_name || null,
-                        stockEnginePowerKw: row.stock_engine_graphing_max_power_kw || null,
-                        stockEngineTorqueNm: row.stock_engine_graphing_max_torque_nm || null,
+                        time0to60Sec: row.time_0_60_sec ?? row.sim_time_to60_mph ?? null,
+                        time0to100Sec: row.time_0_100_sec ?? row.sim_time_to100_mph ?? null,
+                        topSpeedMph,
+                        stockEngineName: cleanPgLabel(row.engine_label) || cleanPgLabel(row.stock_engine_name) || null,
+                        stockEnginePowerKw: simPowerKw ?? fallbackPowerKw,
+                        stockEngineTorqueNm: simTorqueNm ?? fallbackTorqueNm,
+                        displacementL,
+                        enginePosition: mapEnginePlacement(row.engine_placement_id),
+                        latG60,
+                        latG120,
+                        redlineRpm,
                         frontDownforceClampKg: row.front_downforce_clamp_kg,
                         rearDownforceClampKg: row.rear_downforce_clamp_kg
                     },

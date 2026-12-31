@@ -12,7 +12,9 @@
     "test:auth": "node scripts/test-auth.mjs",
     "test:onda1": "node scripts/test-onda1.mjs",
     "test:onda2": "node scripts/test-onda2.mjs",
-    "test:onda3": "node scripts/test-onda3.mjs"
+    "test:onda3": "node scripts/test-onda3.mjs",
+    "test:onda4": "node scripts/test-onda4.mjs",
+    "check:predeploy": "node scripts/check-predeploy.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.30.0",

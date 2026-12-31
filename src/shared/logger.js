@@ -15,7 +15,6 @@ const REDACT_PATHS = [
     '*.otp',
     '*.apiKey',
     '*.geminiApiKey',
-    '*.apiKeyOverride',
     '*.secret',
     '*.authorization',
     '*.cookie',
@@ -25,7 +24,6 @@ const REDACT_PATHS = [
     'otp',
     'apiKey',
     'geminiApiKey',
-    'apiKeyOverride',
     'secret'
 ];
 
